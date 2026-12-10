@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Registros | Game Cup - Counter Strike</title>
+  <style>
+    :root {
+      --bg-primary: #0d1117;
+      --bg-secondary: #161b22;
+      --bg-input: #0d1117;
+      --border-color: #30363d;
+      --accent: #de9b35;
+      --accent-hover: #f0ad4e;
+      --text-main: #f0f6fc;
+      --text-muted: #8b949e;
+      --success: #2ea043;
+      --error: #f85149;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg-primary);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Menu de Abas Fixo no Topo */
+    .top-nav {
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+      background-color: var(--bg-secondary);
+      border-bottom: 1px solid var(--border-color);
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
+    }
+
+    .top-nav-header {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 12px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .nav-left {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .btn-home {
+      text-decoration: none;
+      color: var(--text-muted);
+      background-color: var(--bg-primary);
+      border: 1px solid var(--border-color);
+      padding: 6px 12px;
+      border-radius: 6px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      transition: all 0.2s ease;
+    }
+
+    .btn-home:hover {
+      color: var(--text-main);
+      border-color: var(--accent);
+    }
+
+    .page-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .page-title span {
+      color: var(--accent);
+    }
+
+    .btn-toggle-menu {
+      background-color: var(--bg-primary);
+      color: var(--text-main);
+      border: 1px solid var(--border-color);
+      border-radius: 6px;
+      padding: 6px 12px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.2s ease;
+    }
+
+    .btn-toggle-menu:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .tabs-wrapper {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 0 20px 12px;
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      overflow: hidden;
+      transition: all 0.25s ease;
+    }
+
+    .top-nav.minimized .tabs-wrapper {
+      display: none;
+    }
+
+    .tab-btn {
+      background-color: var(--bg-primary);
+      color: var(--text-muted);
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 10px 18px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .tab-btn:hover {
+      color: var(--text-main);
+      border-color: #484f58;
+    }
+
+    .tab-btn.active {
+      background-color: var(--accent);
+      color: #0d1117;
+      border-color: var(--accent);
+    }
+
+    /* Container Principal */
+    .container {
+      width: 100%;
+      max-width: 680px;
+      margin: 36px auto;
+      padding: 0 20px;
+    }
+
+    .tab-panel {
+      display: none;
+      background-color: var(--bg-secondary);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 28px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+    }
+
+    .tab-panel.active {
+      display: block;
+    }
+
+    .panel-title {
+      font-size: 1.35rem;
+      font-weight: 700;
+      margin-bottom: 6px;
+      color: var(--text-main);
+    }
+
+    .panel-subtitle {
+      font-size: 0.88rem;
+      color: var(--text-muted);
+      margin-bottom: 24px;
+    }
+
+    .form-group {
+      margin-bottom: 18px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 0.9rem;
+      font-weight: 600;
+      margin-bottom: 8px;
+      color: var(--text-main);
+    }
+
+    .form-group input,
+    .form-group select {
+      width: 100%;
+      padding: 11px 14px;
+      background-color: var(--bg-input);
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      color: var(--text-main);
+      font-size: 0.95rem;
+      outline: none;
+      transition: border-color 0.2s ease;
+    }
+
+    .form-group input:focus,
+    .form-group select:focus {
+      border-color: var(--accent);
+    }
+
+    .logo-preview-box {
+      margin-top: 10px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px;
+      background-color: var(--bg-input);
+      border: 1px dashed var(--border-color);
+      border-radius: 8px;
+    }
+
+    .logo-preview-box img {
+      width: 44px;
+      height: 44px;
+      object-fit: contain;
+      border-radius: 6px;
+      background-color: #161b22;
+      display: none;
+    }
+
+    .logo-preview-text {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+
+    .btn-submit {
+      width: 100%;
+      padding: 13px;
+      margin-top: 8px;
+      background-color: var(--accent);
+      color: #0d1117;
+      border: none;
+      border-radius: 8px;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background-color 0.2s ease, opacity 0.2s ease;
+    }
+
+    .btn-submit:hover {
+      background-color: var(--accent-hover);
+    }
+
+    .btn-submit:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .feedback {
+      margin-top: 16px;
+      padding: 12px 14px;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      display: none;
+    }
+
+    .feedback.success {
+      display: block;
+      background-color: rgba(46, 160, 67, 0.15);
+      border: 1px solid var(--success);
+      color: #56d364;
+    }
+
+    .feedback.error {
+      display: block;
+      background-color: rgba(248, 81, 73, 0.15);
+      border: 1px solid var(--error);
+      color: #ff7b72;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Menu de Abas no Topo -->
+  <nav class="top-nav" id="topNav">
+    <div class="top-nav-header">
+      <div class="nav-left">
+        <a href="index.html" class="btn-home">← Início</a>
+        <div class="page-title">Game Cup - <span>Registros</span></div>
+      </div>
+      <button type="button" class="btn-toggle-menu" id="btnToggleMenu" onclick="toggleTopMenu()">
+        <span id="toggleIcon">▲</span>
+        <span id="toggleLabel">Minimizar Menu</span>
+      </button>
+    </div>
+
+    <div class="tabs-wrapper" id="tabsWrapper">
+      <button type="button" class="tab-btn active" data-tab="tab-time" onclick="openTab('tab-time', this)">Registrar Time</button>
+      <button type="button" class="tab-btn" data-tab="tab-jogador" onclick="openTab('tab-jogador', this)">Registrar Jogador</button>
+      <button type="button" class="tab-btn" data-tab="tab-competicao" onclick="openTab('tab-competicao', this)">Registrar Competição</button>
+    </div>
+  </nav>
+
+  <main class="container">
+
+    <!-- ABA 1: REGISTRAR TIME -->
+    <section id="tab-time" class="tab-panel active">
+      <h2 class="panel-title">Registrar Time</h2>
+      <p class="panel-subtitle">Os dados serão salvos na aba <strong>cadastro_times</strong> da planilha CS.</p>
+
+      <form id="formTime" onsubmit="enviarRegistro(event, 'registrar_time', 'formTime', 'feedbackTime')">
+        <div class="form-group">
+          <label for="timeNome">Nome do Time</label>
+          <input type="text" id="timeNome" name="time" placeholder="Ex: FURIA Esports" required>
+        </div>
+
+        <div class="form-group">
+          <label for="timeLogo">Logo (Link da imagem)</label>
+          <input type="url" id="timeLogo" name="logo" placeholder="https://exemplo.com/logo.png" oninput="atualizarPreviewLogo(this.value)" required>
+          <div class="logo-preview-box">
+            <img id="logoPreviewImg" alt="Pré-visualização da logo" onload="this.style.display='block'; document.getElementById('logoPreviewText').textContent='Pré-visualização carregada';" onerror="this.style.display='none'; document.getElementById('logoPreviewText').textContent='Não foi possível carregar a pré-visualização deste link.';">
+            <span id="logoPreviewText" class="logo-preview-text">Cole um link válido para visualizar a logo</span>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="timeTag">Tag do Time</label>
+          <input type="text" id="timeTag" name="tag" placeholder="Ex: FURIA" required>
+        </div>
+
+        <div class="form-group">
+          <label for="timeRegiao">Região do Time</label>
+          <input type="text" id="timeRegiao" name="regiao" placeholder="Ex: SA, NA, EU, ASIA" required>
+        </div>
+
+        <button type="submit" class="btn-submit">Salvar Time</button>
+        <div id="feedbackTime" class="feedback"></div>
+      </form>
+    </section>
+
+    <!-- ABA 2: REGISTRAR JOGADOR -->
+    <section id="tab-jogador" class="tab-panel">
+      <h2 class="panel-title">Registrar Jogador</h2>
+      <p class="panel-subtitle">Os dados serão salvos na aba <strong>cadastro_jogadores</strong> da planilha CS.</p>
+
+      <form id="formJogador" onsubmit="enviarRegistro(event, 'registrar_jogador', 'formJogador', 'feedbackJogador')">
+        <div class="form-group">
+          <label for="jogadorNome">Nome do Jogador</label>
+          <input type="text" id="jogadorNome" name="jogador" placeholder="Ex: FalleN" required>
+        </div>
+
+        <div class="form-group">
+          <label for="jogadorNaturalidade">Naturalidade do Jogador</label>
+          <input type="text" id="jogadorNaturalidade" name="naturalidade" placeholder="Ex: Brasil" required>
+        </div>
+
+        <div class="form-group">
+          <label for="jogadorGenero">Gênero do Jogador</label>
+          <select id="jogadorGenero" name="genero" required>
+            <option value="" disabled selected>Selecione o gênero</option>
+            <option value="Masculino">Masculino</option>
+            <option value="Feminino">Feminino</option>
+            <option value="Outro">Outro</option>
+          </select>
+        </div>
+
+        <button type="submit" class="btn-submit">Salvar Jogador</button>
+        <div id="feedbackJogador" class="feedback"></div>
+      </form>
+    </section>
+
+    <!-- ABA 3: REGISTRAR COMPETIÇÃO -->
+    <section id="tab-competicao" class="tab-panel">
+      <h2 class="panel-title">Registrar Competição</h2>
+      <p class="panel-subtitle">Os dados serão salvos na aba <strong>cadastro_camps</strong> da planilha CS.</p>
+
+      <form id="formCompeticao" onsubmit="enviarRegistro(event, 'registrar_competicao', 'formCompeticao', 'feedbackCompeticao')">
+        <div class="form-group">
+          <label for="compRegiao">Região da Competição</label>
+          <input type="text" id="compRegiao" name="regiao" placeholder="Ex: Internacional, SA, EU" required>
+        </div>
+
+        <div class="form-group">
+          <label for="compNome">Nome da Competição</label>
+          <input type="text" id="compNome" name="competicao" placeholder="Ex: Intel Extreme Masters Rio" required>
+        </div>
+
+        <div class="form-group">
+          <label for="compSigla">Sigla da Competição</label>
+          <input type="text" id="compSigla" name="sigla" placeholder="Ex: IEM Rio" required>
+        </div>
+
+        <button type="submit" class="btn-submit">Salvar Competição</button>
+        <div id="feedbackCompeticao" class="feedback"></div>
+      </form>
+    </section>
+
+  </main>
+
+  <script>
+    // Substitua pela URL do seu Web App do Google Apps Script (/exec)
+    const SCRIPT_URL = "COLE_AQUI_A_URL_DO_SEU_APPS_SCRIPT";
+
+    function toggleTopMenu() {
+      const topNav = document.getElementById("topNav");
+      const icon = document.getElementById("toggleIcon");
+      const label = document.getElementById("toggleLabel");
+
+      topNav.classList.toggle("minimized");
+      const isMinimized = topNav.classList.contains("minimized");
+
+      icon.textContent = isMinimized ? "▼" : "▲";
+      label.textContent = isMinimized ? "Expandir Menu" : "Minimizar Menu";
+    }
+
+    function openTab(tabId, btnElement) {
+      document.querySelectorAll(".tab-panel").forEach(panel => {
+        panel.classList.remove("active");
+      });
+      document.querySelectorAll(".tab-btn").forEach(btn => {
+        btn.classList.remove("active");
+      });
+
+      document.getElementById(tabId).classList.add("active");
+      btnElement.classList.add("active");
+    }
+
+    function atualizarPreviewLogo(url) {
+      const img = document.getElementById("logoPreviewImg");
+      const text = document.getElementById("logoPreviewText");
+      if (!url.trim()) {
+        img.style.display = "none";
+        text.textContent = "Cole um link válido para visualizar a logo";
+        return;
+      }
+      img.src = url.trim();
+    }
+
+    async function enviarRegistro(event, action, formId, feedbackId) {
+      event.preventDefault();
+
+      const form = document.getElementById(formId);
+      const feedback = document.getElementById(feedbackId);
+      const submitBtn = form.querySelector(".btn-submit");
+
+      if (!SCRIPT_URL || SCRIPT_URL.includes("COLE_AQUI")) {
+        feedback.className = "feedback error";
+        feedback.textContent = "Configure a constante SCRIPT_URL no código HTML antes de enviar.";
+        return;
+      }
+
+      const formData = new FormData(form);
+      const payload = { action: action };
+      formData.forEach((value, key) => {
+        payload[key] = value.trim();
+      });
+
+      submitBtn.disabled = true;
+      const originalText = submitBtn.textContent;
+      submitBtn.textContent = "Salvando...";
+      feedback.className = "feedback";
+      feedback.textContent = "";
+
+      try {
+        const response = await fetch(SCRIPT_URL, {
+          method: "POST",
+          headers: {
+            "Content-Type": "text/plain;charset=utf-8"
+          },
+          body: JSON.stringify(payload)
+        });
+
+        const result = await response.json();
+
+        if (result.status === "success") {
+          feedback.className = "feedback success";
+          feedback.textContent = result.message || "Registro salvo com sucesso!";
+          form.reset();
+          if (formId === "formTime") {
+            atualizarPreviewLogo("");
+          }
+        } else {
+          throw new Error(result.message || "Erro ao salvar registro.");
+        }
+      } catch (err) {
+        feedback.className = "feedback error";
+        feedback.textContent = "Erro: " + err.message;
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = originalText;
+      }
+    }
+  </script>
+
+</body>
+</html>
