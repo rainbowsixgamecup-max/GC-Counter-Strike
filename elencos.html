@@ -4,6 +4,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Game Cup - Elencos</title>
+  <link rel="preconnect" href="https://script.google.com">
+  <link rel="preconnect" href="https://script.googleusercontent.com">
   <style>
     :root {
       --bg-primary: #0d1117;
@@ -345,8 +347,8 @@
     /* GRID DE COMPOSIÇÕES */
     .teams-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(365px, 1fr));
-      gap: 18px;
+      grid-template-columns: repeat(auto-fill, minmax(435px, 1fr));
+      gap: 20px;
     }
 
     .team-card {
@@ -515,6 +517,7 @@
       align-items: center;
       gap: 7px;
       font-weight: 700;
+      white-space: nowrap;
     }
 
     .player-male {
@@ -990,6 +993,7 @@
     const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzPp38aOxvccIVqCJnCq6TKJllk7J_zfD5vKUrL7MPDcNh1WvANZkimpQO1ncDGcoOy/exec";
 
     const STORAGE_KEY_JANELA = "gc_cs_janela_mais_recente";
+    const STORAGE_KEY_CACHE_DATA = "gc_cs_elencos_cache_v1";
 
     let state = {
       times: [],
@@ -1147,15 +1151,53 @@
     }
 
     // =========================================================================
-    // CARREGAMENTO DE DADOS DO APPS SCRIPT
+    // CARREGAMENTO DE DADOS DO APPS SCRIPT (COM CACHE INSTANTÂNEO)
     // =========================================================================
-    async function carregarDados() {
+    function aplicarDadosNaInterface(data) {
+      state.times = data.times || [];
+      state.jogadores = data.jogadores || [];
+      // Garante ordem do mais recente (últimas linhas da planilha) para o mais antigo
+      state.transferencias = (data.transferencias || []).slice().reverse().map((tr) => ({
+        ...tr,
+        janela: formatJanelaDisplay(tr.janela)
+      }));
+
+      if (!state.janelaMaisRecente && state.transferencias.length > 0 && state.transferencias[0].janela) {
+        state.janelaMaisRecente = state.transferencias[0].janela;
+        localStorage.setItem(STORAGE_KEY_JANELA, state.janelaMaisRecente);
+      }
+
+      syncJanelaUI();
+      popularFiltrosESeletores();
+      renderComposicoes();
+      renderGerenciarTransferencias();
+      renderHistoricoTransferencias();
+    }
+
+    function carregarCacheLocal() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY_CACHE_DATA);
+        if (!raw) return false;
+        const cached = JSON.parse(raw);
+        if (cached && cached.success) {
+          aplicarDadosNaInterface(cached);
+          return true;
+        }
+      } catch (e) {
+        console.warn("Cache local ignorado:", e);
+      }
+      return false;
+    }
+
+    async function carregarDados(silencioso = false) {
       if (!APPS_SCRIPT_URL || APPS_SCRIPT_URL.includes("COLE_AQUI")) {
         showStatus("Configure a constante APPS_SCRIPT_URL no arquivo elencos.html com a URL /exec do seu Google Apps Script.", "error");
         return;
       }
 
-      showStatus("Sincronizando dados com a planilha CS...", "info");
+      if (!silencioso) {
+        showStatus("Sincronizando dados com a planilha CS...", "info");
+      }
 
       try {
         const response = await fetch(APPS_SCRIPT_URL + "?action=getElencosData", {
@@ -1167,28 +1209,17 @@
           throw new Error(data.error || "Erro ao carregar dados.");
         }
 
-        state.times = data.times || [];
-        state.jogadores = data.jogadores || [];
-        // Garante ordem do mais recente (últimas linhas da planilha) para o mais antigo
-        state.transferencias = (data.transferencias || []).slice().reverse().map((tr) => ({
-          ...tr,
-          janela: formatJanelaDisplay(tr.janela)
-        }));
+        try {
+          localStorage.setItem(STORAGE_KEY_CACHE_DATA, JSON.stringify(data));
+        } catch (e) {}
 
-        if (!state.janelaMaisRecente && state.transferencias.length > 0 && state.transferencias[0].janela) {
-          state.janelaMaisRecente = state.transferencias[0].janela;
-          localStorage.setItem(STORAGE_KEY_JANELA, state.janelaMaisRecente);
-        }
-
-        syncJanelaUI();
-        popularFiltrosESeletores();
-        renderComposicoes();
-        renderGerenciarTransferencias();
-        renderHistoricoTransferencias();
+        aplicarDadosNaInterface(data);
         hideStatus();
       } catch (err) {
         console.error(err);
-        showStatus("Falha ao carregar dados: " + err.message, "error");
+        if (!silencioso) {
+          showStatus("Falha ao carregar dados: " + err.message, "error");
+        }
       }
     }
 
@@ -1758,8 +1789,9 @@
 
     document.getElementById("searchHistorico").addEventListener("input", renderHistoricoTransferencias);
 
-    // Inicialização
-    carregarDados();
+    // Inicialização: renderiza imediatamente do cache se existir e sincroniza em seguida
+    const temCache = carregarCacheLocal();
+    carregarDados(temCache);
   </script>
 </body>
 </html>
