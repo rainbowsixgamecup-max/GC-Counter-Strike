@@ -196,13 +196,13 @@
     }
 
     .search-input {
-      min-width: 280px;
+      min-width: 260px;
       flex: 1;
-      max-width: 420px;
+      max-width: 390px;
     }
 
     select.input-box {
-      min-width: 185px;
+      min-width: 175px;
       cursor: pointer;
     }
 
@@ -260,7 +260,89 @@
       flex-shrink: 0;
     }
 
-    /* GRID DE COMPOSIÇÕES (ESTILO IMAGEM REFERÊNCIA) */
+    /* MINI ABA / MODAL DEFINIR CAPITÃO */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background-color: rgba(1, 4, 9, 0.75);
+      backdrop-filter: blur(2px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 999;
+      padding: 16px;
+    }
+
+    .modal-overlay.open {
+      display: flex;
+    }
+
+    .mini-tab-modal {
+      background-color: var(--bg-secondary);
+      border: 1px solid var(--border-color);
+      border-radius: 14px;
+      width: 100%;
+      max-width: 440px;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.6);
+      overflow: hidden;
+      animation: fadeInScale 0.16s ease-out;
+    }
+
+    @keyframes fadeInScale {
+      from { opacity: 0; transform: scale(0.96); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    .mini-tab-header {
+      padding: 16px 20px;
+      background-color: rgba(255, 255, 255, 0.02);
+      border-bottom: 1px solid var(--border-color);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .mini-tab-header h3 {
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: var(--text-main);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .mini-tab-close {
+      background: transparent;
+      border: 1px solid var(--border-color);
+      color: var(--text-muted);
+      width: 30px;
+      height: 30px;
+      border-radius: 6px;
+      font-size: 1rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .mini-tab-close:hover {
+      border-color: var(--accent);
+      color: var(--text-main);
+    }
+
+    .mini-tab-body {
+      padding: 20px;
+    }
+
+    .captain-star {
+      color: var(--accent);
+      font-size: 0.95rem;
+      line-height: 1;
+      text-shadow: 0 0 8px rgba(222, 155, 53, 0.55);
+      flex-shrink: 0;
+    }
+
+    /* GRID DE COMPOSIÇÕES */
     .teams-grid {
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(365px, 1fr));
@@ -510,6 +592,21 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .gerenciar-filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 14px;
+      align-items: center;
+    }
+
+    .gerenciar-filters .input-box {
+      flex: 1;
+      min-width: 165px;
     }
 
     .form-group {
@@ -733,6 +830,7 @@
         </div>
 
         <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+          <button type="button" id="btnAbrirDefinirCapitao" class="btn-primary">★ Definir Capitão</button>
           <div class="legend-rookie" title="Jogadores que entraram na janela de transferências mais recente">
             <span class="rookie-dot"></span>
             <span>Novato no time (<strong id="badgeJanelaAtual" style="color:var(--accent);">Janela não definida</strong>)</span>
@@ -745,6 +843,42 @@
         <div class="empty-state">Carregando composições da planilha...</div>
       </div>
     </section>
+
+    <!-- MINI ABA (MODAL) DEFINIR CAPITÃO -->
+    <div id="modalCapitao" class="modal-overlay">
+      <div class="mini-tab-modal">
+        <div class="mini-tab-header">
+          <h3><span style="color:var(--accent);">★</span> Definir Capitão do Time</h3>
+          <button type="button" id="btnFecharModalCapitao" class="mini-tab-close" title="Fechar">✕</button>
+        </div>
+        <div class="mini-tab-body">
+          <form id="formDefinirCapitao">
+            <div class="form-group">
+              <label for="capTimeSelect">Selecionar Time</label>
+              <select id="capTimeSelect" class="input-box" required>
+                <option value="">Selecione um time...</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="capJogadorSelect">Selecionar Jogador Capitão</label>
+              <select id="capJogadorSelect" class="input-box" required disabled>
+                <option value="">Selecione primeiro um time...</option>
+              </select>
+            </div>
+
+            <div id="capAtualInfo" class="selected-player-preview" style="font-size:0.84rem; margin-bottom:16px;">
+              Selecione um time para visualizar o elenco atual e definir o capitão.
+            </div>
+
+            <div style="display:flex; gap:10px; justify-content:flex-end;">
+              <button type="button" id="btnCancelarModalCapitao" class="btn-secondary">Cancelar</button>
+              <button type="submit" id="btnSalvarCapitao" class="btn-primary">Salvar Capitão</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
 
     <!-- ABA 2: GERENCIAR TRANSFERÊNCIAS -->
     <section id="tab-gerenciar" class="tab-panel">
@@ -775,7 +909,7 @@
 
             <div class="form-group">
               <label for="transfJanela">Janela de Transferência</label>
-              <input type="text" id="transfJanela" class="input-box" placeholder="Ex: Janela 2026/2" required>
+              <input type="text" id="transfJanela" class="input-box" placeholder="Ex: 2026.4" required>
             </div>
 
             <button type="submit" id="btnConfirmarTransferencia" class="btn-primary" style="width:100%; margin-top:6px;">
@@ -788,8 +922,18 @@
         <div class="card-box">
           <h2>
             <span>Jogadores &amp; Times Atuais</span>
-            <input type="text" id="searchGerenciarJogador" class="input-box" style="max-width:260px; font-weight:400;" placeholder="Filtrar jogador ou time...">
+            <button type="button" id="btnLimparFiltrosGerenciar" class="btn-secondary" style="padding:6px 12px; font-size:0.8rem;">Limpar Filtros</button>
           </h2>
+
+          <div class="gerenciar-filters">
+            <input type="text" id="searchGerenciarJogador" class="input-box" placeholder="Pesquisar Jogador, Time ou Tag...">
+            <select id="filterGerenciarNaturalidade" class="input-box">
+              <option value="">Todas as Naturalidades</option>
+            </select>
+            <select id="filterGerenciarRegiao" class="input-box">
+              <option value="">Todas as Regiões</option>
+            </select>
+          </div>
 
           <div style="overflow-x:auto;">
             <table class="data-table">
@@ -821,7 +965,7 @@
               Janela de Transferência Mais Recente (Sinaliza Novatos)
             </label>
             <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
-              <input type="text" id="inputJanelaRecente" class="input-box" style="min-width:240px;" placeholder="Ex: Janela 2026/2">
+              <input type="text" id="inputJanelaRecente" class="input-box" style="min-width:240px;" placeholder="Ex: 2026.4">
               <button type="button" id="btnSalvarJanelaRecente" class="btn-primary">Salvar Janela Atual</button>
             </div>
           </div>
@@ -897,9 +1041,37 @@
     function norm(str) {
       return String(str || "")
         .normalize("NFD")
-        .replace(/[̀-ͯ]/g, "")
+        .replace(/[\u0300-\u036f]/g, "")
         .trim()
         .toLowerCase();
+    }
+
+    // Normaliza valores de Janela (evita problemas com espaços, vírgulas/pontos ou datas convertidas)
+    function normJanela(val) {
+      if (val === null || val === undefined) return "";
+      let s = String(val).trim();
+      // Caso venha uma string ISO de data por engano (ex: 2026-04-01T03:00:00.000Z), converte para YYYY.M
+      const isoMatch = s.match(/^(\d{4})-0?(\d{1,2})-\d{2}T/);
+      if (isoMatch) {
+        s = `${isoMatch[1]}.${Number(isoMatch[2])}`;
+      }
+      return s
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .replace(",", ".")
+        .replace(/\s+/g, " ")
+        .trim()
+        .toLowerCase();
+    }
+
+    function formatJanelaDisplay(val) {
+      if (val === null || val === undefined) return "";
+      const s = String(val).trim();
+      const isoMatch = s.match(/^(\d{4})-0?(\d{1,2})-\d{2}T/);
+      if (isoMatch) {
+        return `${isoMatch[1]}.${Number(isoMatch[2])}`;
+      }
+      return s;
     }
 
     function getTeamByName(teamName) {
@@ -941,8 +1113,9 @@
 
     // Verifica se o jogador é novato no time atual com base na janela mais recente
     function isPlayerRookieInCurrentTeam(jogador) {
-      const janelaAtual = norm(state.janelaMaisRecente);
-      if (!janelaAtual || !jogador.timeAtual) return false;
+      const janelaAtual = normJanela(state.janelaMaisRecente);
+      const timeAtualNorm = norm(jogador.timeAtual);
+      if (!janelaAtual || !timeAtualNorm) return false;
 
       // Procura as transferências deste jogador (já ordenadas da mais recente para a mais antiga)
       const playerTransfers = state.transferencias.filter(
@@ -950,14 +1123,21 @@
       );
       if (playerTransfers.length === 0) return false;
 
+      // Verifica a transferência mais recente do jogador para o time atual
       const latestTransfer = playerTransfers[0];
       return (
-        norm(latestTransfer.janela) === janelaAtual &&
-        norm(latestTransfer.entrada) === norm(jogador.timeAtual)
+        normJanela(latestTransfer.janela) === janelaAtual &&
+        norm(latestTransfer.entrada) === timeAtualNorm
       );
     }
 
-    // Calcula títulos conquistados pelo jogador no time atual (Títulos Totais - soma dos títulos anteriores registrados no histórico)
+    // Verifica se o jogador é o capitão definido na coluna Capitao de cadastro_times
+    function isPlayerCaptainOfTeam(jogador, teamObj) {
+      if (!teamObj || !teamObj.capitao) return false;
+      return norm(teamObj.capitao) === norm(jogador.jogador);
+    }
+
+    // Calcula títulos conquistados pelo jogador no time atual
     function getTitlesInCurrentTeam(jogador) {
       const totalTitulos = Number(jogador.titulos) || 0;
       const pastTitles = state.transferencias
@@ -990,7 +1170,10 @@
         state.times = data.times || [];
         state.jogadores = data.jogadores || [];
         // Garante ordem do mais recente (últimas linhas da planilha) para o mais antigo
-        state.transferencias = (data.transferencias || []).slice().reverse();
+        state.transferencias = (data.transferencias || []).slice().reverse().map((tr) => ({
+          ...tr,
+          janela: formatJanelaDisplay(tr.janela)
+        }));
 
         if (!state.janelaMaisRecente && state.transferencias.length > 0 && state.transferencias[0].janela) {
           state.janelaMaisRecente = state.transferencias[0].janela;
@@ -1038,23 +1221,37 @@
     function popularFiltrosESeletores() {
       const natSelect = document.getElementById("filterNaturalidade");
       const regSelect = document.getElementById("filterRegiao");
+      const gerNatSelect = document.getElementById("filterGerenciarNaturalidade");
+      const gerRegSelect = document.getElementById("filterGerenciarRegiao");
       const jogadorSelect = document.getElementById("transfJogadorSelect");
       const destinoSelect = document.getElementById("transfTimeDestino");
 
       const currentNat = natSelect.value;
       const currentReg = regSelect.value;
+      const currentGerNat = gerNatSelect.value;
+      const currentGerReg = gerRegSelect.value;
 
       // Naturalidades únicas
       const naturalidades = [...new Set(state.jogadores.map((j) => j.naturalidade).filter(Boolean))].sort();
-      natSelect.innerHTML = `<option value="">Todas as Naturalidades</option>` +
+      const natOptionsHtml = `<option value="">Todas as Naturalidades</option>` +
         naturalidades.map((n) => `<option value="${escapeHtml(n)}">${escapeHtml(n)}</option>`).join("");
+
+      natSelect.innerHTML = natOptionsHtml;
       natSelect.value = currentNat;
+
+      gerNatSelect.innerHTML = natOptionsHtml;
+      gerNatSelect.value = currentGerNat;
 
       // Regiões únicas
       const regioes = [...new Set(state.times.map((t) => t.regiao).filter(Boolean))].sort();
-      regSelect.innerHTML = `<option value="">Todas as Regiões</option>` +
+      const regOptionsHtml = `<option value="">Todas as Regiões</option>` +
         regioes.map((r) => `<option value="${escapeHtml(r)}">${escapeHtml(r)}</option>`).join("");
+
+      regSelect.innerHTML = regOptionsHtml;
       regSelect.value = currentReg;
+
+      gerRegSelect.innerHTML = regOptionsHtml;
+      gerRegSelect.value = currentGerReg;
 
       // Jogadores para transferência
       const jogadoresOrdenados = [...state.jogadores].sort((a, b) => a.jogador.localeCompare(b.jogador));
@@ -1074,6 +1271,119 @@
     }
 
     // =========================================================================
+    // MINI ABA: DEFINIR CAPITÃO DO TIME
+    // =========================================================================
+    const modalCapitao = document.getElementById("modalCapitao");
+    const capTimeSelect = document.getElementById("capTimeSelect");
+    const capJogadorSelect = document.getElementById("capJogadorSelect");
+    const capAtualInfo = document.getElementById("capAtualInfo");
+
+    function abrirModalCapitao() {
+      // Lista apenas times que possuem jogadores no elenco atual (ou todos cadastrados)
+      const timesComElenco = [...state.times]
+        .filter((t) => state.jogadores.some((j) => norm(j.timeAtual) === norm(t.time)))
+        .sort((a, b) => a.time.localeCompare(b.time));
+
+      capTimeSelect.innerHTML = `<option value="">Selecione um time...</option>` +
+        timesComElenco.map((t) => `<option value="${escapeHtml(t.time)}">${escapeHtml(t.time)} (${escapeHtml(t.tag || "")})</option>`).join("");
+
+      capJogadorSelect.innerHTML = `<option value="">Selecione primeiro um time...</option>`;
+      capJogadorSelect.disabled = true;
+      capAtualInfo.innerHTML = `Selecione um time para visualizar o elenco atual e definir o capitão.`;
+
+      modalCapitao.classList.add("open");
+    }
+
+    function fecharModalCapitao() {
+      modalCapitao.classList.remove("open");
+    }
+
+    document.getElementById("btnAbrirDefinirCapitao").addEventListener("click", abrirModalCapitao);
+    document.getElementById("btnFecharModalCapitao").addEventListener("click", fecharModalCapitao);
+    document.getElementById("btnCancelarModalCapitao").addEventListener("click", fecharModalCapitao);
+    modalCapitao.addEventListener("click", (e) => {
+      if (e.target === modalCapitao) fecharModalCapitao();
+    });
+
+    capTimeSelect.addEventListener("change", () => {
+      const timeSelecionado = capTimeSelect.value;
+      if (!timeSelecionado) {
+        capJogadorSelect.innerHTML = `<option value="">Selecione primeiro um time...</option>`;
+        capJogadorSelect.disabled = true;
+        capAtualInfo.innerHTML = `Selecione um time para visualizar o elenco atual e definir o capitão.`;
+        return;
+      }
+
+      const teamObj = getTeamByName(timeSelecionado);
+      const elenco = state.jogadores
+        .filter((j) => norm(j.timeAtual) === norm(timeSelecionado))
+        .sort((a, b) => a.jogador.localeCompare(b.jogador));
+
+      capJogadorSelect.disabled = false;
+      capJogadorSelect.innerHTML = `<option value="">-- Sem Capitão Definido --</option>` +
+        elenco.map((j) => `<option value="${escapeHtml(j.jogador)}">${escapeHtml(j.jogador)}</option>`).join("");
+
+      if (teamObj && teamObj.capitao) {
+        const match = elenco.find((j) => norm(j.jogador) === norm(teamObj.capitao));
+        if (match) capJogadorSelect.value = match.jogador;
+      }
+
+      const capAtualTexto = (teamObj && teamObj.capitao) ? `★ ${escapeHtml(teamObj.capitao)}` : "Nenhum capitão definido";
+      capAtualInfo.innerHTML = `
+        <div><strong>Time:</strong> ${escapeHtml(timeSelecionado)}</div>
+        <div><strong>Capitão Atual:</strong> <span style="color:var(--accent); font-weight:700;">${capAtualTexto}</span></div>
+        <div><strong>Jogadores no Elenco:</strong> ${elenco.length}</div>
+      `;
+    });
+
+    document.getElementById("formDefinirCapitao").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const timeNome = capTimeSelect.value;
+      const capitaoNome = capJogadorSelect.value;
+
+      if (!timeNome) {
+        showStatus("Selecione um time para definir o capitão.", "error");
+        return;
+      }
+
+      const btn = document.getElementById("btnSalvarCapitao");
+      btn.disabled = true;
+      btn.textContent = "Salvando...";
+      showStatus("Atualizando capitão do time na planilha...", "info");
+
+      try {
+        const response = await fetch(APPS_SCRIPT_URL, {
+          method: "POST",
+          body: JSON.stringify({
+            action: "definirCapitao",
+            time: timeNome,
+            capitao: capitaoNome
+          })
+        });
+        const result = await response.json();
+
+        if (!result.success) {
+          throw new Error(result.error || "Erro ao definir capitão.");
+        }
+
+        fecharModalCapitao();
+        await carregarDados();
+        showStatus(
+          capitaoNome
+            ? `Capitão do ${timeNome} definido como ★ ${capitaoNome}!`
+            : `Capitão do ${timeNome} removido com sucesso!`,
+          "success"
+        );
+      } catch (err) {
+        console.error(err);
+        showStatus("Falha ao salvar capitão: " + err.message, "error");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Salvar Capitão";
+      }
+    });
+
+    // =========================================================================
     // RENDERIZAÇÃO ABA 1: COMPOSIÇÕES
     // =========================================================================
     function renderComposicoes() {
@@ -1082,12 +1392,11 @@
       const filterNat = norm(document.getElementById("filterNaturalidade").value);
       const filterReg = norm(document.getElementById("filterRegiao").value);
 
-      // Agrupa jogadores da aba cadastro_jogadores por TIME ATUAL
       const rostersMap = new Map();
 
       state.jogadores.forEach((jog) => {
         const teamName = (jog.timeAtual || "").trim();
-        if (!teamName) return; // Jogadores sem time não formam card de composição de time
+        if (!teamName) return;
 
         const key = norm(teamName);
         if (!rostersMap.has(key)) {
@@ -1097,6 +1406,7 @@
             tag: teamInfo ? teamInfo.tag : "",
             regiao: teamInfo ? teamInfo.regiao : "",
             logo: jog.logoTime || (teamInfo ? teamInfo.logo : ""),
+            capitao: teamInfo ? teamInfo.capitao : "",
             jogadores: []
           });
         }
@@ -1107,7 +1417,6 @@
 
       let teamsList = Array.from(rostersMap.values()).sort((a, b) => a.time.localeCompare(b.time));
 
-      // Aplica filtros
       teamsList = teamsList.filter((team) => {
         if (filterReg && norm(team.regiao) !== filterReg) return false;
 
@@ -1131,9 +1440,18 @@
       }
 
       grid.innerHTML = teamsList.map((team) => {
-        const playersRows = team.jogadores.map((j) => {
+        // Ordena colocando o capitão primeiro (se houver), mantendo ordem alfabética nos demais
+        const sortedPlayers = [...team.jogadores].sort((a, b) => {
+          const aCap = isPlayerCaptainOfTeam(a, team) ? 0 : 1;
+          const bCap = isPlayerCaptainOfTeam(b, team) ? 0 : 1;
+          if (aCap !== bCap) return aCap - bCap;
+          return a.jogador.localeCompare(b.jogador);
+        });
+
+        const playersRows = sortedPlayers.map((j) => {
           const genderClass = getPlayerNameClass(j.genero);
           const rookie = isPlayerRookieInCurrentTeam(j);
+          const isCap = isPlayerCaptainOfTeam(j, team);
           const titulos = Number(j.titulos) || 0;
           const mvps = Number(j.mvps) || 0;
 
@@ -1141,6 +1459,7 @@
             <tr>
               <td>
                 <div class="player-cell">
+                  ${isCap ? `<span class="captain-star" title="Capitão do Time">★</span>` : ""}
                   ${rookie ? `<span class="rookie-dot" title="Novato neste time (${escapeHtml(state.janelaMaisRecente)})"></span>` : ""}
                   <span class="${genderClass}">${escapeHtml(j.jogador)}</span>
                   ${rookie ? `<span class="rookie-tag" title="Entrou na janela ${escapeHtml(state.janelaMaisRecente)}">NOVO</span>` : ""}
@@ -1207,23 +1526,46 @@
     function renderGerenciarTransferencias() {
       const tbody = document.getElementById("gerenciarTableBody");
       const search = norm(document.getElementById("searchGerenciarJogador").value);
+      const filterNat = norm(document.getElementById("filterGerenciarNaturalidade").value);
+      const filterReg = norm(document.getElementById("filterGerenciarRegiao").value);
 
       const list = state.jogadores
         .filter((j) => {
-          if (!search) return true;
-          return norm(j.jogador).includes(search) || norm(j.timeAtual || "sem time f/a").includes(search);
+          const teamInfo = getTeamByName(j.timeAtual);
+          const teamTag = teamInfo ? teamInfo.tag : "";
+          const teamRegiao = teamInfo ? teamInfo.regiao : "";
+
+          if (filterNat && norm(j.naturalidade) !== filterNat) {
+            return false;
+          }
+
+          if (filterReg && norm(teamRegiao) !== filterReg) {
+            return false;
+          }
+
+          if (search) {
+            const matchPlayer = norm(j.jogador).includes(search);
+            const matchTeam = norm(j.timeAtual || "sem time f/a").includes(search);
+            const matchTag = norm(teamTag).includes(search);
+            if (!matchPlayer && !matchTeam && !matchTag) return false;
+          }
+
+          return true;
         })
         .sort((a, b) => a.jogador.localeCompare(b.jogador));
 
       if (list.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="6" style="text-align:center; color:var(--text-muted); padding:24px;">Nenhum jogador encontrado.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="6" style="text-align:center; color:var(--text-muted); padding:24px;">Nenhum jogador encontrado com os filtros aplicados.</td></tr>`;
         return;
       }
 
       tbody.innerHTML = list.map((j) => {
         const genderClass = getPlayerNameClass(j.genero);
+        const teamInfo = getTeamByName(j.timeAtual);
+        const tagBadge = (teamInfo && teamInfo.tag) ? `<span class="badge-tag" style="margin-left:4px;">${escapeHtml(teamInfo.tag)}</span>` : "";
+
         const teamHtml = j.timeAtual
-          ? `<span class="team-inline">${renderTeamLogoHtml(j.timeAtual, j.logoTime, 24)} ${escapeHtml(j.timeAtual)}</span>`
+          ? `<span class="team-inline">${renderTeamLogoHtml(j.timeAtual, j.logoTime, 24)} ${escapeHtml(j.timeAtual)} ${tagBadge}</span>`
           : `<span class="fa-badge">Sem Time (F/A)</span>`;
 
         return `
@@ -1234,7 +1576,7 @@
             <td style="text-align:center;" class="stat-titles">${Number(j.titulos) || 0}</td>
             <td style="text-align:center;" class="stat-mvps">${Number(j.mvps) || 0}</td>
             <td style="text-align:right;">
-              <button type="button" class="btn-secondary" style="padding:6px 12px; font-size:0.82rem;" onclick="selecionarJogadorParaTransferir('${escapeHtml(j.jogador).replace(/'/g, "\'")}')">
+              <button type="button" class="btn-secondary" style="padding:6px 12px; font-size:0.82rem;" onclick="selecionarJogadorParaTransferir('${escapeHtml(j.jogador).replace(/'/g, "\\'")}')">
                 Transferir
               </button>
             </td>
@@ -1274,6 +1616,14 @@
 
     document.getElementById("transfJogadorSelect").addEventListener("change", atualizarPreviewTransferencia);
     document.getElementById("searchGerenciarJogador").addEventListener("input", renderGerenciarTransferencias);
+    document.getElementById("filterGerenciarNaturalidade").addEventListener("change", renderGerenciarTransferencias);
+    document.getElementById("filterGerenciarRegiao").addEventListener("change", renderGerenciarTransferencias);
+    document.getElementById("btnLimparFiltrosGerenciar").addEventListener("click", () => {
+      document.getElementById("searchGerenciarJogador").value = "";
+      document.getElementById("filterGerenciarNaturalidade").value = "";
+      document.getElementById("filterGerenciarRegiao").value = "";
+      renderGerenciarTransferencias();
+    });
 
     document.getElementById("formTransferencia").addEventListener("submit", async (e) => {
       e.preventDefault();
@@ -1327,7 +1677,6 @@
           throw new Error(result.error || "Erro ao salvar transferência.");
         }
 
-        // Atualiza a janela mais recente se informada
         state.janelaMaisRecente = janela;
         localStorage.setItem(STORAGE_KEY_JANELA, janela);
 
