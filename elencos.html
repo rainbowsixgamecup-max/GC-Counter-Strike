@@ -1,0 +1,1416 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Game Cup - Elencos</title>
+  <style>
+    :root {
+      --bg-primary: #0d1117;
+      --bg-secondary: #161b22;
+      --bg-card: #1c222b;
+      --bg-row-hover: #222933;
+      --border-color: #30363d;
+      --accent: #de9b35;
+      --accent-hover: #f0ad4e;
+      --text-main: #f0f6fc;
+      --text-muted: #8b949e;
+      --male-color: #58a6ff;
+      --female-color: #f778ba;
+      --rookie-dot: #eab308;
+      --badge-green-bg: rgba(35, 134, 54, 0.22);
+      --badge-green-text: #3fb950;
+      --badge-green-border: rgba(63, 185, 80, 0.35);
+      --badge-blue-bg: rgba(56, 139, 253, 0.18);
+      --badge-blue-text: #58a6ff;
+      --badge-blue-border: rgba(88, 166, 255, 0.35);
+      --mvp-color: #a371f7;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg-primary);
+      color: var(--text-main);
+      min-height: 100vh;
+    }
+
+    /* TOP MENU (ESTILO REGISTROS) */
+    .top-bar {
+      background-color: var(--bg-secondary);
+      border-bottom: 1px solid var(--border-color);
+      padding: 16px 28px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .top-bar-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .top-bar-left {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .btn-back {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-color);
+      color: var(--text-muted);
+      text-decoration: none;
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      transition: all 0.2s;
+    }
+
+    .btn-back:hover {
+      border-color: var(--accent);
+      color: var(--text-main);
+    }
+
+    .page-title {
+      font-size: 1.35rem;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    .page-title span {
+      color: var(--accent);
+    }
+
+    .btn-toggle-menu {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-color);
+      color: var(--text-main);
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      transition: border-color 0.2s;
+    }
+
+    .btn-toggle-menu:hover {
+      border-color: var(--accent);
+    }
+
+    .tabs-nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 16px;
+      transition: all 0.2s ease;
+    }
+
+    .tabs-nav.minimized {
+      display: none;
+    }
+
+    .tab-btn {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-color);
+      color: var(--text-main);
+      padding: 10px 20px;
+      border-radius: 8px;
+      font-size: 0.92rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .tab-btn:hover {
+      border-color: var(--accent);
+    }
+
+    .tab-btn.active {
+      background-color: var(--accent);
+      border-color: var(--accent);
+      color: #0d1117;
+    }
+
+    /* CONTAINER PRINCIPAL */
+    .container {
+      max-width: 1580px;
+      margin: 0 auto;
+      padding: 24px 20px 60px;
+    }
+
+    .tab-panel {
+      display: none;
+    }
+
+    .tab-panel.active {
+      display: block;
+    }
+
+    /* BARRA DE FILTROS / CONFIGURAÇÕES */
+    .controls-bar {
+      background-color: var(--bg-secondary);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 16px 20px;
+      margin-bottom: 24px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .filters-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      flex: 1;
+      align-items: center;
+    }
+
+    .input-box {
+      background-color: var(--bg-primary);
+      border: 1px solid var(--border-color);
+      color: var(--text-main);
+      padding: 10px 14px;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    .input-box:focus {
+      border-color: var(--accent);
+    }
+
+    .search-input {
+      min-width: 280px;
+      flex: 1;
+      max-width: 420px;
+    }
+
+    select.input-box {
+      min-width: 185px;
+      cursor: pointer;
+    }
+
+    .btn-primary {
+      background-color: var(--accent);
+      border: none;
+      color: #0d1117;
+      padding: 10px 18px;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background-color 0.2s;
+    }
+
+    .btn-primary:hover {
+      background-color: var(--accent-hover);
+    }
+
+    .btn-secondary {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-color);
+      color: var(--text-main);
+      padding: 10px 16px;
+      border-radius: 8px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: border-color 0.2s;
+    }
+
+    .btn-secondary:hover {
+      border-color: var(--accent);
+    }
+
+    .legend-rookie {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.84rem;
+      color: var(--text-muted);
+      background-color: var(--bg-primary);
+      padding: 8px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border-color);
+    }
+
+    .rookie-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background-color: var(--rookie-dot);
+      display: inline-block;
+      box-shadow: 0 0 6px rgba(234, 179, 8, 0.7);
+      flex-shrink: 0;
+    }
+
+    /* GRID DE COMPOSIÇÕES (ESTILO IMAGEM REFERÊNCIA) */
+    .teams-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(365px, 1fr));
+      gap: 18px;
+    }
+
+    .team-card {
+      background-color: var(--bg-secondary);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      transition: border-color 0.2s;
+    }
+
+    .team-card:hover {
+      border-color: #484f58;
+    }
+
+    .team-card-header {
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      border-bottom: 1px solid var(--border-color);
+      background-color: rgba(255, 255, 255, 0.015);
+    }
+
+    .team-identity {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .team-logo {
+      width: 40px;
+      height: 40px;
+      border-radius: 8px;
+      object-fit: contain;
+      background-color: var(--bg-primary);
+      border: 1px solid var(--border-color);
+      padding: 3px;
+      flex-shrink: 0;
+    }
+
+    .team-logo-fallback {
+      width: 40px;
+      height: 40px;
+      border-radius: 8px;
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-color);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 0.85rem;
+      color: var(--accent);
+      flex-shrink: 0;
+    }
+
+    .team-title-block {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      min-width: 0;
+    }
+
+    .team-name-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .team-name {
+      font-size: 1rem;
+      font-weight: 800;
+      color: var(--text-main);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .team-badges {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .badge-tag {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-color);
+      color: var(--text-muted);
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 4px;
+      text-transform: uppercase;
+    }
+
+    .badge-region {
+      background-color: var(--badge-blue-bg);
+      border: 1px solid var(--badge-blue-border);
+      color: var(--badge-blue-text);
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 4px;
+      text-transform: uppercase;
+    }
+
+    .player-count-pill {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-color);
+      color: var(--text-main);
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 6px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    /* TABELA INTERNA DO ELENCO */
+    .roster-table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    .roster-table th {
+      text-align: left;
+      font-size: 0.68rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      padding: 9px 14px;
+      border-bottom: 1px solid var(--border-color);
+      letter-spacing: 0.4px;
+    }
+
+    .roster-table th.center,
+    .roster-table td.center {
+      text-align: center;
+    }
+
+    .roster-table th.right,
+    .roster-table td.right {
+      text-align: right;
+    }
+
+    .roster-table td {
+      padding: 9px 14px;
+      font-size: 0.86rem;
+      border-bottom: 1px solid rgba(48, 54, 61, 0.55);
+      vertical-align: middle;
+    }
+
+    .roster-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    .roster-table tbody tr:hover {
+      background-color: var(--bg-row-hover);
+    }
+
+    .player-cell {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-weight: 700;
+    }
+
+    .player-male {
+      color: var(--male-color);
+    }
+
+    .player-female {
+      color: var(--female-color);
+    }
+
+    .player-neutral {
+      color: var(--text-main);
+    }
+
+    .rookie-tag {
+      font-size: 0.65rem;
+      font-weight: 800;
+      color: #eab308;
+      background-color: rgba(234, 179, 8, 0.14);
+      border: 1px solid rgba(234, 179, 8, 0.35);
+      padding: 1px 5px;
+      border-radius: 4px;
+      letter-spacing: 0.3px;
+    }
+
+    .nat-badge {
+      display: inline-block;
+      background-color: var(--badge-green-bg);
+      border: 1px solid var(--badge-green-border);
+      color: var(--badge-green-text);
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 2px 10px;
+      border-radius: 4px;
+      min-width: 48px;
+      text-align: center;
+    }
+
+    .stat-titles {
+      font-weight: 800;
+      color: var(--accent);
+    }
+
+    .stat-mvps {
+      font-weight: 800;
+      color: var(--mvp-color);
+    }
+
+    /* GERENCIAR TRANSFERÊNCIAS */
+    .transfer-panel-grid {
+      display: grid;
+      grid-template-columns: 380px 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    @media (max-width: 980px) {
+      .transfer-panel-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card-box {
+      background-color: var(--bg-secondary);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 20px;
+    }
+
+    .card-box h2 {
+      font-size: 1.1rem;
+      font-weight: 800;
+      margin-bottom: 16px;
+      color: var(--text-main);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .form-group {
+      margin-bottom: 14px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+      text-transform: uppercase;
+    }
+
+    .form-group input,
+    .form-group select {
+      width: 100%;
+    }
+
+    .selected-player-preview {
+      background-color: var(--bg-primary);
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 12px 14px;
+      margin-bottom: 16px;
+      font-size: 0.88rem;
+      line-height: 1.5;
+    }
+
+    .data-table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    .data-table th {
+      text-align: left;
+      padding: 11px 14px;
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      border-bottom: 1px solid var(--border-color);
+      background-color: rgba(255, 255, 255, 0.015);
+    }
+
+    .data-table td {
+      padding: 11px 14px;
+      font-size: 0.9rem;
+      border-bottom: 1px solid rgba(48, 54, 61, 0.55);
+    }
+
+    .data-table tbody tr:hover {
+      background-color: var(--bg-row-hover);
+    }
+
+    .team-inline {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 600;
+    }
+
+    .team-inline img {
+      width: 24px;
+      height: 24px;
+      border-radius: 5px;
+      object-fit: contain;
+      background-color: var(--bg-primary);
+      border: 1px solid var(--border-color);
+      padding: 2px;
+    }
+
+    .fa-badge {
+      display: inline-block;
+      background-color: rgba(139, 148, 158, 0.15);
+      border: 1px solid rgba(139, 148, 158, 0.35);
+      color: var(--text-muted);
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 5px;
+    }
+
+    /* HISTÓRICO DE TRANSFERÊNCIAS */
+    .history-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .history-item {
+      background-color: var(--bg-secondary);
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      padding: 14px 18px;
+      display: grid;
+      grid-template-columns: 150px 1.2fr 2fr 150px;
+      align-items: center;
+      gap: 16px;
+    }
+
+    @media (max-width: 900px) {
+      .history-item {
+        grid-template-columns: 1fr;
+        gap: 10px;
+      }
+    }
+
+    .janela-pill {
+      background-color: rgba(222, 155, 53, 0.14);
+      border: 1px solid rgba(222, 155, 53, 0.4);
+      color: var(--accent);
+      font-size: 0.78rem;
+      font-weight: 800;
+      padding: 5px 10px;
+      border-radius: 6px;
+      text-align: center;
+      display: inline-block;
+    }
+
+    .transfer-flow {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .transfer-arrow {
+      color: var(--accent);
+      font-weight: 900;
+      font-size: 1.1rem;
+    }
+
+    .titles-earned-box {
+      text-align: right;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    .titles-earned-box strong {
+      color: var(--accent);
+      font-size: 1rem;
+    }
+
+    /* STATUS E FEEDBACK */
+    .status-banner {
+      padding: 12px 16px;
+      border-radius: 8px;
+      margin-bottom: 18px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      display: none;
+    }
+
+    .status-banner.info {
+      display: block;
+      background-color: rgba(56, 139, 253, 0.15);
+      border: 1px solid rgba(88, 166, 255, 0.4);
+      color: #58a6ff;
+    }
+
+    .status-banner.success {
+      display: block;
+      background-color: rgba(35, 134, 54, 0.2);
+      border: 1px solid rgba(63, 185, 80, 0.45);
+      color: #3fb950;
+    }
+
+    .status-banner.error {
+      display: block;
+      background-color: rgba(248, 81, 73, 0.18);
+      border: 1px solid rgba(248, 81, 73, 0.45);
+      color: #f85149;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 48px 20px;
+      color: var(--text-muted);
+      background-color: var(--bg-secondary);
+      border: 1px dashed var(--border-color);
+      border-radius: 12px;
+      grid-column: 1 / -1;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- TOP MENU MINIMIZÁVEL -->
+  <header class="top-bar">
+    <div class="top-bar-header">
+      <div class="top-bar-left">
+        <a href="index.html" class="btn-back">← Início</a>
+        <div class="page-title">Game Cup - <span>Elencos</span></div>
+      </div>
+      <button type="button" id="btnToggleMenu" class="btn-toggle-menu">▲ Minimizar Menu</button>
+    </div>
+
+    <nav id="tabsNav" class="tabs-nav">
+      <button type="button" class="tab-btn active" data-tab="composicoes">Composições</button>
+      <button type="button" class="tab-btn" data-tab="gerenciar">Gerenciar Transferências</button>
+      <button type="button" class="tab-btn" data-tab="historico">Histórico de Transferências</button>
+    </nav>
+  </header>
+
+  <main class="container">
+    <div id="globalStatus" class="status-banner"></div>
+
+    <!-- ABA 1: COMPOSIÇÕES -->
+    <section id="tab-composicoes" class="tab-panel active">
+      <div class="controls-bar">
+        <div class="filters-group">
+          <input type="text" id="searchComposicao" class="input-box search-input" placeholder="Pesquisar Time, Tag ou Jogador...">
+          <select id="filterNaturalidade" class="input-box">
+            <option value="">Todas as Naturalidades</option>
+          </select>
+          <select id="filterRegiao" class="input-box">
+            <option value="">Todas as Regiões</option>
+          </select>
+          <button type="button" id="btnLimparFiltros" class="btn-secondary">Limpar</button>
+        </div>
+
+        <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+          <div class="legend-rookie" title="Jogadores que entraram na janela de transferências mais recente">
+            <span class="rookie-dot"></span>
+            <span>Novato no time (<strong id="badgeJanelaAtual" style="color:var(--accent);">Janela não definida</strong>)</span>
+          </div>
+          <button type="button" id="btnRecarregarDados" class="btn-secondary">↻ Atualizar</button>
+        </div>
+      </div>
+
+      <div id="teamsGrid" class="teams-grid">
+        <div class="empty-state">Carregando composições da planilha...</div>
+      </div>
+    </section>
+
+    <!-- ABA 2: GERENCIAR TRANSFERÊNCIAS -->
+    <section id="tab-gerenciar" class="tab-panel">
+      <div class="transfer-panel-grid">
+        <!-- FORMULÁRIO DE TRANSFERÊNCIA -->
+        <div class="card-box">
+          <h2>Realizar Transferência</h2>
+
+          <form id="formTransferencia">
+            <div class="form-group">
+              <label for="transfJogadorSelect">Jogador Selecionado</label>
+              <select id="transfJogadorSelect" class="input-box" required>
+                <option value="">Selecione um jogador...</option>
+              </select>
+            </div>
+
+            <div id="playerPreviewBox" class="selected-player-preview">
+              Selecione um jogador na lista ou no seletor acima para visualizar seu time atual e títulos conquistados neste elenco.
+            </div>
+
+            <div class="form-group">
+              <label for="transfTimeDestino">Novo Time (Destino)</label>
+              <select id="transfTimeDestino" class="input-box" required>
+                <option value="">Selecione o destino...</option>
+                <option value="__SEM_TIME__">Sem Time (F/A - Free Agent)</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="transfJanela">Janela de Transferência</label>
+              <input type="text" id="transfJanela" class="input-box" placeholder="Ex: Janela 2026/2" required>
+            </div>
+
+            <button type="submit" id="btnConfirmarTransferencia" class="btn-primary" style="width:100%; margin-top:6px;">
+              Confirmar Transferência
+            </button>
+          </form>
+        </div>
+
+        <!-- LISTA DE JOGADORES E TIMES ATUAIS -->
+        <div class="card-box">
+          <h2>
+            <span>Jogadores &amp; Times Atuais</span>
+            <input type="text" id="searchGerenciarJogador" class="input-box" style="max-width:260px; font-weight:400;" placeholder="Filtrar jogador ou time...">
+          </h2>
+
+          <div style="overflow-x:auto;">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Jogador</th>
+                  <th>Naturalidade</th>
+                  <th>Time Atual</th>
+                  <th style="text-align:center;">Títulos Totais</th>
+                  <th style="text-align:center;">MVPs</th>
+                  <th style="text-align:right;">Ação</th>
+                </tr>
+              </thead>
+              <tbody id="gerenciarTableBody">
+                <tr><td colspan="6" style="text-align:center; color:var(--text-muted); padding:24px;">Carregando jogadores...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ABA 3: HISTÓRICO DE TRANSFERÊNCIAS -->
+    <section id="tab-historico" class="tab-panel">
+      <div class="controls-bar">
+        <div class="filters-group">
+          <div style="display:flex; flex-direction:column; gap:4px;">
+            <label for="inputJanelaRecente" style="font-size:0.74rem; font-weight:700; color:var(--text-muted); text-transform:uppercase;">
+              Janela de Transferência Mais Recente (Sinaliza Novatos)
+            </label>
+            <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+              <input type="text" id="inputJanelaRecente" class="input-box" style="min-width:240px;" placeholder="Ex: Janela 2026/2">
+              <button type="button" id="btnSalvarJanelaRecente" class="btn-primary">Salvar Janela Atual</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="filters-group" style="justify-content:flex-end;">
+          <input type="text" id="searchHistorico" class="input-box" style="min-width:250px;" placeholder="Buscar jogador, time ou janela...">
+        </div>
+      </div>
+
+      <div id="historyList" class="history-list">
+        <div class="empty-state">Carregando histórico de transferências...</div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    // =========================================================================
+    // CONFIGURAÇÃO DA API DO GOOGLE APPS SCRIPT
+    // Cole abaixo a URL /exec publicada da sua implantação do Apps Script
+    // =========================================================================
+    const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzPp38aOxvccIVqCJnCq6TKJllk7J_zfD5vKUrL7MPDcNh1WvANZkimpQO1ncDGcoOy/exec";
+
+    const STORAGE_KEY_JANELA = "gc_cs_janela_mais_recente";
+
+    let state = {
+      times: [],
+      jogadores: [],
+      transferencias: [],
+      janelaMaisRecente: localStorage.getItem(STORAGE_KEY_JANELA) || ""
+    };
+
+    // =========================================================================
+    // NAVEGAÇÃO DE ABAS E MENU MINIMIZÁVEL
+    // =========================================================================
+    const btnToggleMenu = document.getElementById("btnToggleMenu");
+    const tabsNav = document.getElementById("tabsNav");
+
+    btnToggleMenu.addEventListener("click", () => {
+      const isMin = tabsNav.classList.toggle("minimized");
+      btnToggleMenu.textContent = isMin ? "▼ Expandir Menu" : "▲ Minimizar Menu";
+    });
+
+    document.querySelectorAll(".tab-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
+        document.querySelectorAll(".tab-panel").forEach((p) => p.classList.remove("active"));
+
+        btn.classList.add("active");
+        const target = btn.getAttribute("data-tab");
+        document.getElementById("tab-" + target).classList.add("active");
+      });
+    });
+
+    function showStatus(msg, type = "info") {
+      const box = document.getElementById("globalStatus");
+      box.textContent = msg;
+      box.className = "status-banner " + type;
+      if (type === "success") {
+        setTimeout(() => {
+          box.className = "status-banner";
+        }, 4500);
+      }
+    }
+
+    function hideStatus() {
+      document.getElementById("globalStatus").className = "status-banner";
+    }
+
+    // =========================================================================
+    // NORMALIZAÇÃO E UTILITÁRIOS
+    // =========================================================================
+    function norm(str) {
+      return String(str || "")
+        .normalize("NFD")
+        .replace(/[̀-ͯ]/g, "")
+        .trim()
+        .toLowerCase();
+    }
+
+    function getTeamByName(teamName) {
+      if (!teamName) return null;
+      const target = norm(teamName);
+      return state.times.find((t) => norm(t.time) === target) || null;
+    }
+
+    function getTeamLogo(teamName, fallbackLogo = "") {
+      if (!teamName) return "";
+      const t = getTeamByName(teamName);
+      if (t && t.logo) return t.logo;
+      if (fallbackLogo) return fallbackLogo;
+      const p = state.jogadores.find((j) => norm(j.timeAtual) === norm(teamName) && j.logoTime);
+      return p ? p.logoTime : "";
+    }
+
+    function renderTeamLogoHtml(teamName, fallbackLogo = "", size = 40) {
+      const logo = getTeamLogo(teamName, fallbackLogo);
+      const initials = (teamName || "FA").substring(0, 3).toUpperCase();
+      if (logo) {
+        return `<img src="${escapeHtml(logo)}" alt="${escapeHtml(teamName)}" class="${size === 40 ? 'team-logo' : ''}" onerror="this.style.display='none'">`;
+      }
+      return `<div class="team-logo-fallback" style="width:${size}px;height:${size}px;font-size:${size < 30 ? '0.7rem' : '0.85rem'};">${escapeHtml(initials)}</div>`;
+    }
+
+    function escapeHtml(text) {
+      const div = document.createElement("div");
+      div.textContent = text == null ? "" : String(text);
+      return div.innerHTML;
+    }
+
+    function getPlayerNameClass(genero) {
+      const g = norm(genero);
+      if (g.startsWith("m") || g === "masculino" || g === "homem") return "player-male";
+      if (g.startsWith("f") || g === "feminino" || g === "mulher") return "player-female";
+      return "player-neutral";
+    }
+
+    // Verifica se o jogador é novato no time atual com base na janela mais recente
+    function isPlayerRookieInCurrentTeam(jogador) {
+      const janelaAtual = norm(state.janelaMaisRecente);
+      if (!janelaAtual || !jogador.timeAtual) return false;
+
+      // Procura as transferências deste jogador (já ordenadas da mais recente para a mais antiga)
+      const playerTransfers = state.transferencias.filter(
+        (tr) => norm(tr.jogador) === norm(jogador.jogador)
+      );
+      if (playerTransfers.length === 0) return false;
+
+      const latestTransfer = playerTransfers[0];
+      return (
+        norm(latestTransfer.janela) === janelaAtual &&
+        norm(latestTransfer.entrada) === norm(jogador.timeAtual)
+      );
+    }
+
+    // Calcula títulos conquistados pelo jogador no time atual (Títulos Totais - soma dos títulos anteriores registrados no histórico)
+    function getTitlesInCurrentTeam(jogador) {
+      const totalTitulos = Number(jogador.titulos) || 0;
+      const pastTitles = state.transferencias
+        .filter((tr) => norm(tr.jogador) === norm(jogador.jogador))
+        .reduce((acc, tr) => acc + (Number(tr.titulosTime) || 0), 0);
+      return Math.max(0, totalTitulos - pastTitles);
+    }
+
+    // =========================================================================
+    // CARREGAMENTO DE DADOS DO APPS SCRIPT
+    // =========================================================================
+    async function carregarDados() {
+      if (!APPS_SCRIPT_URL || APPS_SCRIPT_URL.includes("COLE_AQUI")) {
+        showStatus("Configure a constante APPS_SCRIPT_URL no arquivo elencos.html com a URL /exec do seu Google Apps Script.", "error");
+        return;
+      }
+
+      showStatus("Sincronizando dados com a planilha CS...", "info");
+
+      try {
+        const response = await fetch(APPS_SCRIPT_URL + "?action=getElencosData", {
+          method: "GET"
+        });
+        const data = await response.json();
+
+        if (!data.success) {
+          throw new Error(data.error || "Erro ao carregar dados.");
+        }
+
+        state.times = data.times || [];
+        state.jogadores = data.jogadores || [];
+        // Garante ordem do mais recente (últimas linhas da planilha) para o mais antigo
+        state.transferencias = (data.transferencias || []).slice().reverse();
+
+        if (!state.janelaMaisRecente && state.transferencias.length > 0 && state.transferencias[0].janela) {
+          state.janelaMaisRecente = state.transferencias[0].janela;
+          localStorage.setItem(STORAGE_KEY_JANELA, state.janelaMaisRecente);
+        }
+
+        syncJanelaUI();
+        popularFiltrosESeletores();
+        renderComposicoes();
+        renderGerenciarTransferencias();
+        renderHistoricoTransferencias();
+        hideStatus();
+      } catch (err) {
+        console.error(err);
+        showStatus("Falha ao carregar dados: " + err.message, "error");
+      }
+    }
+
+    function syncJanelaUI() {
+      const inputJanela = document.getElementById("inputJanelaRecente");
+      const badgeJanela = document.getElementById("badgeJanelaAtual");
+      const transfJanela = document.getElementById("transfJanela");
+
+      inputJanela.value = state.janelaMaisRecente;
+      badgeJanela.textContent = state.janelaMaisRecente || "Não definida";
+      if (state.janelaMaisRecente && !transfJanela.value) {
+        transfJanela.value = state.janelaMaisRecente;
+      }
+    }
+
+    document.getElementById("btnSalvarJanelaRecente").addEventListener("click", () => {
+      const val = document.getElementById("inputJanelaRecente").value.trim();
+      state.janelaMaisRecente = val;
+      localStorage.setItem(STORAGE_KEY_JANELA, val);
+      syncJanelaUI();
+      renderComposicoes();
+      showStatus(val ? `Janela mais recente definida como "${val}".` : "Marcação de janela mais recente limpa.", "success");
+    });
+
+    document.getElementById("btnRecarregarDados").addEventListener("click", carregarDados);
+
+    // =========================================================================
+    // POPULAR FILTROS E SELETORES
+    // =========================================================================
+    function popularFiltrosESeletores() {
+      const natSelect = document.getElementById("filterNaturalidade");
+      const regSelect = document.getElementById("filterRegiao");
+      const jogadorSelect = document.getElementById("transfJogadorSelect");
+      const destinoSelect = document.getElementById("transfTimeDestino");
+
+      const currentNat = natSelect.value;
+      const currentReg = regSelect.value;
+
+      // Naturalidades únicas
+      const naturalidades = [...new Set(state.jogadores.map((j) => j.naturalidade).filter(Boolean))].sort();
+      natSelect.innerHTML = `<option value="">Todas as Naturalidades</option>` +
+        naturalidades.map((n) => `<option value="${escapeHtml(n)}">${escapeHtml(n)}</option>`).join("");
+      natSelect.value = currentNat;
+
+      // Regiões únicas
+      const regioes = [...new Set(state.times.map((t) => t.regiao).filter(Boolean))].sort();
+      regSelect.innerHTML = `<option value="">Todas as Regiões</option>` +
+        regioes.map((r) => `<option value="${escapeHtml(r)}">${escapeHtml(r)}</option>`).join("");
+      regSelect.value = currentReg;
+
+      // Jogadores para transferência
+      const jogadoresOrdenados = [...state.jogadores].sort((a, b) => a.jogador.localeCompare(b.jogador));
+      jogadorSelect.innerHTML = `<option value="">Selecione um jogador...</option>` +
+        jogadoresOrdenados.map((j) => {
+          const teamLabel = j.timeAtual ? j.timeAtual : "Sem Time (F/A)";
+          return `<option value="${escapeHtml(j.jogador)}">${escapeHtml(j.jogador)} (${escapeHtml(teamLabel)})</option>`;
+        }).join("");
+
+      // Times destino
+      const timesOrdenados = [...state.times].sort((a, b) => a.time.localeCompare(b.time));
+      destinoSelect.innerHTML = `
+        <option value="">Selecione o destino...</option>
+        <option value="__SEM_TIME__">Sem Time (F/A - Free Agent)</option>
+        ${timesOrdenados.map((t) => `<option value="${escapeHtml(t.time)}">${escapeHtml(t.time)} (${escapeHtml(t.tag || "")})</option>`).join("")}
+      `;
+    }
+
+    // =========================================================================
+    // RENDERIZAÇÃO ABA 1: COMPOSIÇÕES
+    // =========================================================================
+    function renderComposicoes() {
+      const grid = document.getElementById("teamsGrid");
+      const search = norm(document.getElementById("searchComposicao").value);
+      const filterNat = norm(document.getElementById("filterNaturalidade").value);
+      const filterReg = norm(document.getElementById("filterRegiao").value);
+
+      // Agrupa jogadores da aba cadastro_jogadores por TIME ATUAL
+      const rostersMap = new Map();
+
+      state.jogadores.forEach((jog) => {
+        const teamName = (jog.timeAtual || "").trim();
+        if (!teamName) return; // Jogadores sem time não formam card de composição de time
+
+        const key = norm(teamName);
+        if (!rostersMap.has(key)) {
+          const teamInfo = getTeamByName(teamName);
+          rostersMap.set(key, {
+            time: teamInfo ? teamInfo.time : teamName,
+            tag: teamInfo ? teamInfo.tag : "",
+            regiao: teamInfo ? teamInfo.regiao : "",
+            logo: jog.logoTime || (teamInfo ? teamInfo.logo : ""),
+            jogadores: []
+          });
+        }
+        const entry = rostersMap.get(key);
+        if (!entry.logo && jog.logoTime) entry.logo = jog.logoTime;
+        entry.jogadores.push(jog);
+      });
+
+      let teamsList = Array.from(rostersMap.values()).sort((a, b) => a.time.localeCompare(b.time));
+
+      // Aplica filtros
+      teamsList = teamsList.filter((team) => {
+        if (filterReg && norm(team.regiao) !== filterReg) return false;
+
+        if (filterNat) {
+          const hasNat = team.jogadores.some((j) => norm(j.naturalidade) === filterNat);
+          if (!hasNat) return false;
+        }
+
+        if (search) {
+          const matchTeam = norm(team.time).includes(search) || norm(team.tag).includes(search);
+          const matchPlayer = team.jogadores.some((j) => norm(j.jogador).includes(search));
+          if (!matchTeam && !matchPlayer) return false;
+        }
+
+        return true;
+      });
+
+      if (teamsList.length === 0) {
+        grid.innerHTML = `<div class="empty-state">Nenhuma composição encontrada com os filtros atuais.</div>`;
+        return;
+      }
+
+      grid.innerHTML = teamsList.map((team) => {
+        const playersRows = team.jogadores.map((j) => {
+          const genderClass = getPlayerNameClass(j.genero);
+          const rookie = isPlayerRookieInCurrentTeam(j);
+          const titulos = Number(j.titulos) || 0;
+          const mvps = Number(j.mvps) || 0;
+
+          return `
+            <tr>
+              <td>
+                <div class="player-cell">
+                  ${rookie ? `<span class="rookie-dot" title="Novato neste time (${escapeHtml(state.janelaMaisRecente)})"></span>` : ""}
+                  <span class="${genderClass}">${escapeHtml(j.jogador)}</span>
+                  ${rookie ? `<span class="rookie-tag" title="Entrou na janela ${escapeHtml(state.janelaMaisRecente)}">NOVO</span>` : ""}
+                </div>
+              </td>
+              <td class="center">
+                <span class="nat-badge">${escapeHtml(j.naturalidade || "-")}</span>
+              </td>
+              <td class="right stat-titles">${titulos}</td>
+              <td class="right stat-mvps">${mvps}</td>
+            </tr>
+          `;
+        }).join("");
+
+        return `
+          <article class="team-card">
+            <div class="team-card-header">
+              <div class="team-identity">
+                ${renderTeamLogoHtml(team.time, team.logo, 40)}
+                <div class="team-title-block">
+                  <div class="team-name-row">
+                    <span class="team-name" title="${escapeHtml(team.time)}">${escapeHtml(team.time)}</span>
+                  </div>
+                  <div class="team-badges">
+                    ${team.tag ? `<span class="badge-tag">${escapeHtml(team.tag)}</span>` : ""}
+                    ${team.regiao ? `<span class="badge-region">${escapeHtml(team.regiao)}</span>` : ""}
+                  </div>
+                </div>
+              </div>
+              <span class="player-count-pill">${team.jogadores.length} jog.</span>
+            </div>
+
+            <table class="roster-table">
+              <thead>
+                <tr>
+                  <th>Jogador</th>
+                  <th class="center">Naturalidade</th>
+                  <th class="right">Títulos</th>
+                  <th class="right">MVPs</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${playersRows}
+              </tbody>
+            </table>
+          </article>
+        `;
+      }).join("");
+    }
+
+    document.getElementById("searchComposicao").addEventListener("input", renderComposicoes);
+    document.getElementById("filterNaturalidade").addEventListener("change", renderComposicoes);
+    document.getElementById("filterRegiao").addEventListener("change", renderComposicoes);
+    document.getElementById("btnLimparFiltros").addEventListener("click", () => {
+      document.getElementById("searchComposicao").value = "";
+      document.getElementById("filterNaturalidade").value = "";
+      document.getElementById("filterRegiao").value = "";
+      renderComposicoes();
+    });
+
+    // =========================================================================
+    // RENDERIZAÇÃO ABA 2: GERENCIAR TRANSFERÊNCIAS
+    // =========================================================================
+    function renderGerenciarTransferencias() {
+      const tbody = document.getElementById("gerenciarTableBody");
+      const search = norm(document.getElementById("searchGerenciarJogador").value);
+
+      const list = state.jogadores
+        .filter((j) => {
+          if (!search) return true;
+          return norm(j.jogador).includes(search) || norm(j.timeAtual || "sem time f/a").includes(search);
+        })
+        .sort((a, b) => a.jogador.localeCompare(b.jogador));
+
+      if (list.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="6" style="text-align:center; color:var(--text-muted); padding:24px;">Nenhum jogador encontrado.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = list.map((j) => {
+        const genderClass = getPlayerNameClass(j.genero);
+        const teamHtml = j.timeAtual
+          ? `<span class="team-inline">${renderTeamLogoHtml(j.timeAtual, j.logoTime, 24)} ${escapeHtml(j.timeAtual)}</span>`
+          : `<span class="fa-badge">Sem Time (F/A)</span>`;
+
+        return `
+          <tr>
+            <td><strong class="${genderClass}">${escapeHtml(j.jogador)}</strong></td>
+            <td><span class="nat-badge">${escapeHtml(j.naturalidade || "-")}</span></td>
+            <td>${teamHtml}</td>
+            <td style="text-align:center;" class="stat-titles">${Number(j.titulos) || 0}</td>
+            <td style="text-align:center;" class="stat-mvps">${Number(j.mvps) || 0}</td>
+            <td style="text-align:right;">
+              <button type="button" class="btn-secondary" style="padding:6px 12px; font-size:0.82rem;" onclick="selecionarJogadorParaTransferir('${escapeHtml(j.jogador).replace(/'/g, "\'")}')">
+                Transferir
+              </button>
+            </td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    window.selecionarJogadorParaTransferir = function(nomeJogador) {
+      const select = document.getElementById("transfJogadorSelect");
+      select.value = nomeJogador;
+      atualizarPreviewTransferencia();
+      select.scrollIntoView({ behavior: "smooth", block: "center" });
+    };
+
+    function atualizarPreviewTransferencia() {
+      const nome = document.getElementById("transfJogadorSelect").value;
+      const box = document.getElementById("playerPreviewBox");
+
+      if (!nome) {
+        box.innerHTML = `Selecione um jogador na lista ou no seletor acima para visualizar seu time atual e títulos conquistados neste elenco.`;
+        return;
+      }
+
+      const jog = state.jogadores.find((j) => j.jogador === nome);
+      if (!jog) return;
+
+      const timeAtualLabel = jog.timeAtual ? jog.timeAtual : "Sem Time (F/A - Free Agent)";
+      const titulosNoTime = jog.timeAtual ? getTitlesInCurrentTeam(jog) : 0;
+
+      box.innerHTML = `
+        <div><strong>Jogador:</strong> ${escapeHtml(jog.jogador)}</div>
+        <div><strong>Time de Saída:</strong> ${escapeHtml(timeAtualLabel)}</div>
+        <div><strong>Títulos conquistados neste time:</strong> <span style="color:var(--accent); font-weight:800;">${titulosNoTime}</span> (Total na carreira: ${Number(jog.titulos) || 0})</div>
+      `;
+    }
+
+    document.getElementById("transfJogadorSelect").addEventListener("change", atualizarPreviewTransferencia);
+    document.getElementById("searchGerenciarJogador").addEventListener("input", renderGerenciarTransferencias);
+
+    document.getElementById("formTransferencia").addEventListener("submit", async (e) => {
+      e.preventDefault();
+
+      const jogadorNome = document.getElementById("transfJogadorSelect").value;
+      const destinoRaw = document.getElementById("transfTimeDestino").value;
+      const janela = document.getElementById("transfJanela").value.trim();
+
+      if (!jogadorNome || !destinoRaw || !janela) {
+        showStatus("Preencha todos os campos da transferência.", "error");
+        return;
+      }
+
+      const jog = state.jogadores.find((j) => j.jogador === jogadorNome);
+      if (!jog) return;
+
+      const timeSaida = (jog.timeAtual || "").trim() || "Sem Time (F/A)";
+      const timeEntrada = destinoRaw === "__SEM_TIME__" ? "Sem Time (F/A)" : destinoRaw;
+      const novoTimeAtualPlanilha = destinoRaw === "__SEM_TIME__" ? "" : destinoRaw;
+
+      if (norm(timeSaida) === norm(timeEntrada)) {
+        showStatus("O time de destino não pode ser igual ao time atual do jogador.", "error");
+        return;
+      }
+
+      const titulosNoTimeSaida = jog.timeAtual ? getTitlesInCurrentTeam(jog) : 0;
+
+      const btn = document.getElementById("btnConfirmarTransferencia");
+      btn.disabled = true;
+      btn.textContent = "Registrando...";
+      showStatus("Registrando transferência na planilha...", "info");
+
+      try {
+        const payload = {
+          action: "registrarTransferencia",
+          janela: janela,
+          jogador: jog.jogador,
+          saida: timeSaida,
+          entrada: timeEntrada,
+          novoTimeAtual: novoTimeAtualPlanilha,
+          titulosTime: titulosNoTimeSaida
+        };
+
+        const response = await fetch(APPS_SCRIPT_URL, {
+          method: "POST",
+          body: JSON.stringify(payload)
+        });
+        const result = await response.json();
+
+        if (!result.success) {
+          throw new Error(result.error || "Erro ao salvar transferência.");
+        }
+
+        // Atualiza a janela mais recente se informada
+        state.janelaMaisRecente = janela;
+        localStorage.setItem(STORAGE_KEY_JANELA, janela);
+
+        document.getElementById("transfJogadorSelect").value = "";
+        document.getElementById("transfTimeDestino").value = "";
+        atualizarPreviewTransferencia();
+
+        await carregarDados();
+        showStatus(`Transferência de ${jog.jogador} (${timeSaida} → ${timeEntrada}) registrada com sucesso!`, "success");
+      } catch (err) {
+        console.error(err);
+        showStatus("Erro ao realizar transferência: " + err.message, "error");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Confirmar Transferência";
+      }
+    });
+
+    // =========================================================================
+    // RENDERIZAÇÃO ABA 3: HISTÓRICO DE TRANSFERÊNCIAS
+    // =========================================================================
+    function renderHistoricoTransferencias() {
+      const container = document.getElementById("historyList");
+      const search = norm(document.getElementById("searchHistorico").value);
+
+      const list = state.transferencias.filter((tr) => {
+        if (!search) return true;
+        return (
+          norm(tr.jogador).includes(search) ||
+          norm(tr.saida).includes(search) ||
+          norm(tr.entrada).includes(search) ||
+          norm(tr.janela).includes(search)
+        );
+      });
+
+      if (list.length === 0) {
+        container.innerHTML = `<div class="empty-state">Nenhuma transferência registrada no histórico.</div>`;
+        return;
+      }
+
+      container.innerHTML = list.map((tr) => {
+        const jog = state.jogadores.find((j) => norm(j.jogador) === norm(tr.jogador));
+        const genderClass = jog ? getPlayerNameClass(jog.genero) : "player-neutral";
+
+        const isSaidaFA = !tr.saida || norm(tr.saida).includes("sem time") || norm(tr.saida) === "f/a";
+        const isEntradaFA = !tr.entrada || norm(tr.entrada).includes("sem time") || norm(tr.entrada) === "f/a";
+
+        const saidaHtml = isSaidaFA
+          ? `<span class="fa-badge">Sem Time (F/A)</span>`
+          : `<span class="team-inline">${renderTeamLogoHtml(tr.saida, "", 26)} ${escapeHtml(tr.saida)}</span>`;
+
+        const entradaHtml = isEntradaFA
+          ? `<span class="fa-badge">Sem Time (F/A)</span>`
+          : `<span class="team-inline">${renderTeamLogoHtml(tr.entrada, "", 26)} ${escapeHtml(tr.entrada)}</span>`;
+
+        return `
+          <div class="history-item">
+            <div>
+              <span class="janela-pill">${escapeHtml(tr.janela || "Sem Janela")}</span>
+            </div>
+
+            <div>
+              <strong class="${genderClass}" style="font-size:1rem;">${escapeHtml(tr.jogador)}</strong>
+            </div>
+
+            <div class="transfer-flow">
+              ${saidaHtml}
+              <span class="transfer-arrow">➔</span>
+              ${entradaHtml}
+            </div>
+
+            <div class="titles-earned-box">
+              Títulos no time anterior: <strong>${Number(tr.titulosTime) || 0}</strong>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    document.getElementById("searchHistorico").addEventListener("input", renderHistoricoTransferencias);
+
+    // Inicialização
+    carregarDados();
+  </script>
+</body>
+</html>
