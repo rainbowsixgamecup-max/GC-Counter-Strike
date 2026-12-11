@@ -1,0 +1,665 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Game Cup - Eventos</title>
+  <style>
+    :root {
+      --bg-primary: #0d1117;
+      --bg-secondary: #161b22;
+      --bg-card: #1c222b;
+      --bg-input: #0d1117;
+      --border-color: #30363d;
+      --accent: #de9b35;
+      --accent-hover: #f0ad4e;
+      --text-main: #f0f6fc;
+      --text-muted: #8b949e;
+      --success: #2ea043;
+      --error: #da3633;
+      --info: #388bfd;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg-primary);
+      color: var(--text-main);
+      min-height: 100vh;
+    }
+
+    /* Menu Topo Fixo e Minimizável (Padrão Game Cup) */
+    .top-nav {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background-color: var(--bg-secondary);
+      border-bottom: 1px solid var(--border-color);
+      padding: 14px 24px;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
+    }
+
+    .top-bar-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .btn-back {
+      background-color: var(--bg-card);
+      color: var(--text-muted);
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 8px 14px;
+      text-decoration: none;
+      font-size: 0.88rem;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.2s ease;
+    }
+
+    .btn-back:hover {
+      color: var(--text-main);
+      border-color: var(--accent);
+    }
+
+    .page-title {
+      font-size: 1.25rem;
+      font-weight: 800;
+      letter-spacing: 0.4px;
+      color: var(--text-main);
+    }
+
+    .page-title span {
+      color: var(--accent);
+    }
+
+    .btn-toggle-menu {
+      background-color: var(--bg-card);
+      color: var(--text-main);
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 8px 14px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.2s ease;
+    }
+
+    .btn-toggle-menu:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .tabs-container {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-top: 14px;
+      flex-wrap: wrap;
+      transition: all 0.2s ease;
+    }
+
+    .tabs-container.minimized {
+      display: none;
+    }
+
+    .tab-btn {
+      background-color: var(--bg-card);
+      color: var(--text-main);
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 10px 20px;
+      font-size: 0.92rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .tab-btn:hover {
+      border-color: var(--accent);
+    }
+
+    .tab-btn.active {
+      background-color: var(--accent);
+      color: #0d1117;
+      border-color: var(--accent);
+    }
+
+    /* Container Principal */
+    .container {
+      max-width: 780px;
+      margin: 36px auto;
+      padding: 0 20px;
+    }
+
+    .tab-panel {
+      display: none;
+      background-color: var(--bg-secondary);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 28px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+    }
+
+    .tab-panel.active {
+      display: block;
+    }
+
+    .panel-header {
+      margin-bottom: 24px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border-color);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .panel-header h2 {
+      font-size: 1.3rem;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .panel-header p {
+      font-size: 0.88rem;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    .btn-sync {
+      background-color: var(--bg-card);
+      color: var(--text-muted);
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 7px 12px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .btn-sync:hover {
+      color: var(--accent);
+      border-color: var(--accent);
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 18px;
+    }
+
+    .form-row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+
+    @media (max-width: 600px) {
+      .form-row-2 {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    label {
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--text-main);
+    }
+
+    input, select {
+      width: 100%;
+      background-color: var(--bg-input);
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 11px 14px;
+      color: var(--text-main);
+      font-size: 0.95rem;
+      outline: none;
+      transition: border-color 0.2s ease;
+    }
+
+    input:focus, select:focus {
+      border-color: var(--accent);
+    }
+
+    .preview-box {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 14px 16px;
+      font-size: 0.88rem;
+      color: var(--text-muted);
+    }
+
+    .preview-box strong {
+      color: var(--accent);
+    }
+
+    .roster-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .chip {
+      background-color: rgba(222, 155, 53, 0.14);
+      border: 1px solid rgba(222, 155, 53, 0.35);
+      color: var(--text-main);
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-size: 0.83rem;
+      font-weight: 600;
+    }
+
+    .btn-submit {
+      margin-top: 8px;
+      background-color: var(--accent);
+      color: #0d1117;
+      border: none;
+      border-radius: 8px;
+      padding: 13px 20px;
+      font-size: 0.98rem;
+      font-weight: 800;
+      cursor: pointer;
+      transition: background-color 0.2s ease, transform 0.1s ease;
+    }
+
+    .btn-submit:hover {
+      background-color: var(--accent-hover);
+    }
+
+    .btn-submit:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .status-msg {
+      margin-top: 16px;
+      padding: 12px 16px;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      display: none;
+    }
+
+    .status-msg.success {
+      display: block;
+      background-color: rgba(46, 160, 67, 0.15);
+      border: 1px solid var(--success);
+      color: #56d364;
+    }
+
+    .status-msg.error {
+      display: block;
+      background-color: rgba(218, 54, 51, 0.15);
+      border: 1px solid var(--error);
+      color: #ff7b72;
+    }
+
+    .status-msg.loading {
+      display: block;
+      background-color: rgba(56, 139, 253, 0.15);
+      border: 1px solid var(--info);
+      color: #79c0ff;
+    }
+  </style>
+</head>
+<body>
+
+  <nav class="top-nav">
+    <div class="top-bar-header">
+      <div class="brand-group">
+        <a href="index.html" class="btn-back">← Início</a>
+        <div class="page-title">Game Cup - <span>Eventos</span></div>
+      </div>
+      <button type="button" class="btn-toggle-menu" id="btnToggleMenu">▲ Minimizar Menu</button>
+    </div>
+
+    <div class="tabs-container" id="tabsContainer">
+      <button type="button" class="tab-btn active" data-tab="tab-campeao">Time Campeão</button>
+      <button type="button" class="tab-btn" data-tab="tab-mvp">Jogador MVP</button>
+    </div>
+  </nav>
+
+  <div class="container">
+    <!-- ABA: TIME CAMPEÃO -->
+    <section id="tab-campeao" class="tab-panel active">
+      <div class="panel-header">
+        <div>
+          <h2>Registrar Time Campeão</h2>
+          <p>Grava o título do time e congela os jogadores da composição atual.</p>
+        </div>
+        <button type="button" class="btn-sync" onclick="carregarDadosPlanilha(true)">↻ Atualizar Listas</button>
+      </div>
+
+      <form id="formCampeao" class="form-grid">
+        <div class="form-row-2">
+          <div class="form-group">
+            <label for="campCompeticao">Competição</label>
+            <input type="text" id="campCompeticao" list="listaCompeticoes" placeholder="Selecione ou digite a competição" required autocomplete="off">
+          </div>
+
+          <div class="form-group">
+            <label for="campTemporada">Temporada</label>
+            <input type="text" id="campTemporada" placeholder="Ex: 2026.1 ou Season 1" required autocomplete="off">
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="campTime">Time Campeão</label>
+          <input type="text" id="campTime" list="listaTimes" placeholder="Selecione ou digite o time campeão" required autocomplete="off">
+        </div>
+
+        <div class="preview-box" id="previewElenco">
+          Selecione um time para visualizar a composição atual registrada em <strong>cadastro_jogadores</strong>.
+        </div>
+
+        <button type="submit" class="btn-submit" id="btnSubmitCampeao">Registrar Time Campeão</button>
+      </form>
+
+      <div id="statusCampeao" class="status-msg"></div>
+    </section>
+
+    <!-- ABA: JOGADOR MVP -->
+    <section id="tab-mvp" class="tab-panel">
+      <div class="panel-header">
+        <div>
+          <h2>Registrar Jogador MVP</h2>
+          <p>Identifica automaticamente o time atual do jogador e grava o histórico fixo.</p>
+        </div>
+        <button type="button" class="btn-sync" onclick="carregarDadosPlanilha(true)">↻ Atualizar Listas</button>
+      </div>
+
+      <form id="formMvp" class="form-grid">
+        <div class="form-row-2">
+          <div class="form-group">
+            <label for="mvpCompeticao">Competição</label>
+            <input type="text" id="mvpCompeticao" list="listaCompeticoes" placeholder="Selecione ou digite a competição" required autocomplete="off">
+          </div>
+
+          <div class="form-group">
+            <label for="mvpTemporada">Temporada</label>
+            <input type="text" id="mvpTemporada" placeholder="Ex: 2026.1 ou Season 1" required autocomplete="off">
+          </div>
+        </div>
+
+        <div class="form-row-2">
+          <div class="form-group">
+            <label for="mvpJogador">Jogador</label>
+            <input type="text" id="mvpJogador" list="listaJogadores" placeholder="Selecione ou digite o jogador" required autocomplete="off">
+          </div>
+
+          <div class="form-group">
+            <label for="mvpFase">Fase</label>
+            <input type="text" id="mvpFase" placeholder="Ex: Final, Playoffs, Fase de Grupos" required autocomplete="off">
+          </div>
+        </div>
+
+        <div class="preview-box" id="previewJogadorTime">
+          Time atual identificado em <strong>cadastro_jogadores</strong>: <span>—</span>
+        </div>
+
+        <button type="submit" class="btn-submit" id="btnSubmitMvp">Registrar Jogador MVP</button>
+      </form>
+
+      <div id="statusMvp" class="status-msg"></div>
+    </section>
+  </div>
+
+  <datalist id="listaCompeticoes"></datalist>
+  <datalist id="listaTimes"></datalist>
+  <datalist id="listaJogadores"></datalist>
+
+  <script>
+    // Cole aqui a URL do seu Web App do Google Apps Script (/exec)
+    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzWeT3h_PH1_-4R7Q8HFgAX-z4CQokaj8xNttGBWB4d8UKpaAr42jzvt4MxpVf72sJg/exec";
+
+    let dadosCache = {
+      competicoes: [],
+      times: [],
+      jogadores: [] // [{ nome, time }]
+    };
+
+    // Controle de minimizar menu
+    const btnToggleMenu = document.getElementById("btnToggleMenu");
+    const tabsContainer = document.getElementById("tabsContainer");
+
+    btnToggleMenu.addEventListener("click", () => {
+      const isMinimized = tabsContainer.classList.toggle("minimized");
+      btnToggleMenu.textContent = isMinimized ? "▼ Expandir Menu" : "▲ Minimizar Menu";
+    });
+
+    // Alternância de abas
+    const tabBtns = document.querySelectorAll(".tab-btn");
+    const tabPanels = document.querySelectorAll(".tab-panel");
+
+    tabBtns.forEach(btn => {
+      btn.addEventListener("click", () => {
+        tabBtns.forEach(b => b.classList.remove("active"));
+        tabPanels.forEach(p => p.classList.remove("active"));
+        btn.classList.add("active");
+        document.getElementById(btn.dataset.tab).classList.add("active");
+      });
+    });
+
+    // Carregar listas da planilha CS via Apps Script
+    async function carregarDadosPlanilha(forcarAviso = false) {
+      if (!SCRIPT_URL || SCRIPT_URL.includes("COLE_SUA_URL")) return;
+
+      try {
+        const res = await fetch(`${SCRIPT_URL}?action=getEventosData`);
+        const json = await res.json();
+
+        if (json.status === "ok") {
+          dadosCache.competicoes = json.competicoes || [];
+          dadosCache.times = json.times || [];
+          dadosCache.jogadores = json.jogadores || [];
+
+          preencherDatalist("listaCompeticoes", dadosCache.competicoes);
+          preencherDatalist("listaTimes", dadosCache.times);
+          preencherDatalist("listaJogadores", dadosCache.jogadores.map(j => j.nome));
+
+          atualizarPreviewElenco();
+          atualizarPreviewJogador();
+
+          if (forcarAviso) {
+            mostrarStatus("statusCampeao", "Listas atualizadas com sucesso!", "success");
+            setTimeout(() => esconderStatus("statusCampeao"), 2500);
+          }
+        }
+      } catch (err) {
+        console.error("Erro ao carregar dados:", err);
+      }
+    }
+
+    function preencherDatalist(id, itens) {
+      const dl = document.getElementById(id);
+      dl.innerHTML = "";
+      itens.forEach(item => {
+        const opt = document.createElement("option");
+        opt.value = item;
+        dl.appendChild(opt);
+      });
+    }
+
+    // Preview da composição atual do Time Campeão
+    const inputCampTime = document.getElementById("campTime");
+    const previewElenco = document.getElementById("previewElenco");
+
+    function atualizarPreviewElenco() {
+      const timeDigitado = inputCampTime.value.trim().toLowerCase();
+      if (!timeDigitado) {
+        previewElenco.innerHTML = 'Selecione um time para visualizar a composição atual registrada em <strong>cadastro_jogadores</strong>.';
+        return;
+      }
+
+      const elenco = dadosCache.jogadores.filter(j => (j.time || "").trim().toLowerCase() === timeDigitado);
+      if (elenco.length === 0) {
+        previewElenco.innerHTML = `Nenhum jogador encontrado atualmente no time <strong>${inputCampTime.value.trim()}</strong> em cadastro_jogadores.`;
+        return;
+      }
+
+      const chips = elenco.map(j => `<span class="chip">${j.nome}</span>`).join("");
+      previewElenco.innerHTML = `
+        <div>Composição atual encontrada (<strong>${elenco.length}</strong> jogador(es)):</div>
+        <div class="roster-chips">${chips}</div>
+      `;
+    }
+
+    inputCampTime.addEventListener("input", atualizarPreviewElenco);
+    inputCampTime.addEventListener("change", atualizarPreviewElenco);
+
+    // Preview do Time Atual do Jogador MVP
+    const inputMvpJogador = document.getElementById("mvpJogador");
+    const previewJogadorTime = document.getElementById("previewJogadorTime");
+
+    function atualizarPreviewJogador() {
+      const jogDigitado = inputMvpJogador.value.trim().toLowerCase();
+      if (!jogDigitado) {
+        previewJogadorTime.innerHTML = 'Time atual identificado em <strong>cadastro_jogadores</strong>: <span>—</span>';
+        return;
+      }
+
+      const encontrado = dadosCache.jogadores.find(j => (j.nome || "").trim().toLowerCase() === jogDigitado);
+      if (!encontrado) {
+        previewJogadorTime.innerHTML = 'Time atual identificado em <strong>cadastro_jogadores</strong>: <span>Jogador não encontrado na base</span>';
+        return;
+      }
+
+      previewJogadorTime.innerHTML = `Time atual identificado em <strong>cadastro_jogadores</strong>: <strong>${encontrado.time || "Sem Time"}</strong>`;
+    }
+
+    inputMvpJogador.addEventListener("input", atualizarPreviewJogador);
+    inputMvpJogador.addEventListener("change", atualizarPreviewJogador);
+
+    function mostrarStatus(id, texto, tipo) {
+      const el = document.getElementById(id);
+      el.className = `status-msg ${tipo}`;
+      el.textContent = texto;
+    }
+
+    function esconderStatus(id) {
+      const el = document.getElementById(id);
+      el.className = "status-msg";
+      el.textContent = "";
+    }
+
+    // Envio: Time Campeão
+    document.getElementById("formCampeao").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const btn = document.getElementById("btnSubmitCampeao");
+      const competicao = document.getElementById("campCompeticao").value.trim();
+      const temporada = document.getElementById("campTemporada").value.trim();
+      const timeCampeao = document.getElementById("campTime").value.trim();
+
+      if (!SCRIPT_URL || SCRIPT_URL.includes("COLE_SUA_URL")) {
+        mostrarStatus("statusCampeao", "Configure a SCRIPT_URL no código antes de enviar.", "error");
+        return;
+      }
+
+      btn.disabled = true;
+      mostrarStatus("statusCampeao", "Registrando Time Campeão e composição atual...", "loading");
+
+      try {
+        const res = await fetch(SCRIPT_URL, {
+          method: "POST",
+          body: JSON.stringify({
+            action: "registrarTimeCampeao",
+            competicao,
+            temporada,
+            timeCampeao
+          })
+        });
+
+        const json = await res.json();
+        if (json.status === "ok") {
+          mostrarStatus("statusCampeao", json.message || "Time Campeão registrado com sucesso!", "success");
+          document.getElementById("formCampeao").reset();
+          atualizarPreviewElenco();
+        } else {
+          mostrarStatus("statusCampeao", json.message || "Erro ao registrar Time Campeão.", "error");
+        }
+      } catch (err) {
+        mostrarStatus("statusCampeao", "Erro de comunicação com o Apps Script: " + err.message, "error");
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    // Envio: Jogador MVP
+    document.getElementById("formMvp").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const btn = document.getElementById("btnSubmitMvp");
+      const competicao = document.getElementById("mvpCompeticao").value.trim();
+      const temporada = document.getElementById("mvpTemporada").value.trim();
+      const jogador = document.getElementById("mvpJogador").value.trim();
+      const fase = document.getElementById("mvpFase").value.trim();
+
+      if (!SCRIPT_URL || SCRIPT_URL.includes("COLE_SUA_URL")) {
+        mostrarStatus("statusMvp", "Configure a SCRIPT_URL no código antes de enviar.", "error");
+        return;
+      }
+
+      btn.disabled = true;
+      mostrarStatus("statusMvp", "Consultando time do jogador e registrando MVP...", "loading");
+
+      try {
+        const res = await fetch(SCRIPT_URL, {
+          method: "POST",
+          body: JSON.stringify({
+            action: "registrarJogadorMvp",
+            competicao,
+            temporada,
+            jogador,
+            fase
+          })
+        });
+
+        const json = await res.json();
+        if (json.status === "ok") {
+          mostrarStatus("statusMvp", json.message || "Jogador MVP registrado com sucesso!", "success");
+          document.getElementById("formMvp").reset();
+          atualizarPreviewJogador();
+        } else {
+          mostrarStatus("statusMvp", json.message || "Erro ao registrar Jogador MVP.", "error");
+        }
+      } catch (err) {
+        mostrarStatus("statusMvp", "Erro de comunicação com o Apps Script: " + err.message, "error");
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    // Inicialização
+    carregarDadosPlanilha(false);
+  </script>
+</body>
+</html>
