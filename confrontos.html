@@ -38,6 +38,58 @@
       padding-bottom: 48px;
     }
 
+    body.no-scroll-view {
+      height: 100vh;
+      overflow: hidden;
+      padding-bottom: 0;
+      display: flex;
+      flex-direction: column;
+    }
+
+    body.no-scroll-view .container {
+      max-width: 100%;
+      width: 100%;
+      margin: 8px auto 0;
+      padding: 0 14px 10px;
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+    }
+
+    body.no-scroll-view .tab-panel.active {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+    }
+
+    body.no-scroll-view .panel-card {
+      flex: 1;
+      min-height: 0;
+      margin-bottom: 0;
+      padding: 12px 16px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    body.no-scroll-view .panel-header {
+      margin-bottom: 8px;
+      padding-bottom: 8px;
+    }
+
+    body.no-scroll-view .filters-bar {
+      margin-bottom: 10px;
+      gap: 8px;
+    }
+
+    body.no-scroll-view .filters-bar input,
+    body.no-scroll-view .filters-bar select {
+      padding: 7px 10px;
+      font-size: 0.84rem;
+    }
+
     /* TOPBAR E NAVEGAÇÃO DE ABAS */
     .topbar {
       background-color: var(--bg-secondary);
@@ -51,6 +103,10 @@
       align-items: center;
       justify-content: space-between;
       gap: 12px;
+    }
+
+    body.no-scroll-view .topbar {
+      padding: 9px 18px;
     }
 
     .brand-area {
@@ -258,6 +314,16 @@
       background: rgba(248, 81, 73, 0.3);
     }
 
+    .btn-edit {
+      background: rgba(222, 155, 53, 0.15);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .btn-edit:hover {
+      background: rgba(222, 155, 53, 0.3);
+    }
+
     /* PREVIEW DO RESULTADO RECONHECIDO */
     .parsed-preview {
       margin-top: 10px;
@@ -288,9 +354,17 @@
       background: rgba(255,255,255,0.04);
     }
 
+    .team-logo-sm {
+      width: 18px;
+      height: 18px;
+      object-fit: contain;
+      border-radius: 3px;
+      background: rgba(255,255,255,0.04);
+    }
+
     .team-logo-lg {
-      width: 44px;
-      height: 44px;
+      width: 38px;
+      height: 38px;
       object-fit: contain;
       border-radius: 8px;
       background: rgba(255,255,255,0.04);
@@ -453,11 +527,21 @@
       font-size: 0.85rem;
     }
 
-    /* ESTATÍSTICAS DE CONFRONTOS (H2H + COMPOSIÇÕES) */
+    /* ESTATÍSTICAS DE CONFRONTOS (H2H + COMPOSIÇÕES) - LAYOUT EXPANDIDO SEM SCROLL */
+    #h2h-content {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+    }
+
     .h2h-layout {
       display: grid;
-      grid-template-columns: 1.55fr 1fr;
-      gap: 20px;
+      grid-template-columns: 1.75fr 1fr;
+      gap: 14px;
+      flex: 1;
+      min-height: 0;
+      align-items: stretch;
     }
 
     @media (max-width: 1120px) {
@@ -469,7 +553,9 @@
     .rosters-pair {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 16px;
+      gap: 12px;
+      min-height: 0;
+      height: 100%;
     }
 
     @media (max-width: 760px) {
@@ -482,7 +568,11 @@
       background: var(--bg-card);
       border: 1px solid var(--border-color);
       border-radius: 12px;
-      padding: 16px;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      overflow: hidden;
     }
 
     .roster-box.team-1 {
@@ -493,63 +583,103 @@
       border-top: 3px solid var(--loss-color);
     }
 
+    .roster-box table th,
+    .roster-box table td {
+      padding: 7px 8px;
+      font-size: 0.82rem;
+    }
+
     .badge-tag {
       background: var(--bg-input);
       border: 1px solid var(--border-color);
-      padding: 2px 8px;
+      padding: 2px 7px;
       border-radius: 6px;
-      font-size: 0.76rem;
+      font-size: 0.72rem;
       font-weight: 700;
     }
 
     .rookie-dot {
       display: inline-block;
-      width: 8px;
-      height: 8px;
+      width: 7px;
+      height: 7px;
       border-radius: 50%;
       background: var(--accent);
-      margin-right: 5px;
-      title: "Novato";
+      margin-right: 4px;
     }
 
     .captain-badge {
       background: rgba(222, 155, 53, 0.2);
       color: var(--accent);
       border: 1px solid var(--accent);
-      font-size: 0.68rem;
-      padding: 1px 5px;
+      font-size: 0.65rem;
+      padding: 1px 4px;
       border-radius: 4px;
-      margin-left: 5px;
+      margin-left: 4px;
       font-weight: 800;
     }
 
     .h2h-score-boxes {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
-      gap: 10px;
-      margin: 14px 0;
+      gap: 8px;
+      margin: 8px 0;
     }
 
     .stat-mini-box {
-      background: var(--bg-card);
+      background: var(--bg-input);
       border: 1px solid var(--border-color);
-      border-radius: 10px;
-      padding: 12px;
+      border-radius: 8px;
+      padding: 8px 10px;
       text-align: center;
     }
 
     .stat-mini-box .num {
-      font-size: 1.5rem;
+      font-size: 1.3rem;
       font-weight: 800;
-      margin-top: 4px;
+      margin-top: 2px;
     }
 
-    /* ESTATÍSTICAS DE TIMES (DIVIDIDA NO MEIO + CORRIDA MVP NO CENTRO) */
+    .h2h-maps-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+      gap: 6px;
+    }
+
+    .h2h-map-card {
+      background: var(--bg-input);
+      border: 1px solid var(--border-color);
+      border-radius: 7px;
+      padding: 6px 9px;
+      font-size: 0.78rem;
+      cursor: pointer;
+      transition: 0.16s;
+    }
+
+    .h2h-map-card:hover {
+      border-color: #58a6ff;
+    }
+
+    .h2h-map-card.highlighted {
+      border-color: var(--accent);
+      background: rgba(222, 155, 53, 0.14);
+      box-shadow: 0 0 0 1px var(--accent);
+    }
+
+    /* ESTATÍSTICAS DE TIMES (DIVIDIDA NO MEIO + CORRIDA MVP NO CENTRO) - EXPANDIDO SEM SCROLL */
+    #teams-stats-content {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+    }
+
     .teams-split-layout {
       display: grid;
-      grid-template-columns: 1.25fr 0.9fr 1.25fr;
-      gap: 16px;
-      align-items: start;
+      grid-template-columns: 1.3fr 0.85fr 1.3fr;
+      gap: 14px;
+      align-items: stretch;
+      flex: 1;
+      min-height: 0;
     }
 
     @media (max-width: 1180px) {
@@ -558,17 +688,24 @@
       }
     }
 
+    .maps-list-compact {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+      gap: 6px;
+      align-content: start;
+    }
+
     .map-rank-item {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      padding: 10px 12px;
+      padding: 6px 10px;
       background: var(--bg-input);
       border: 1px solid var(--border-color);
-      border-radius: 8px;
-      margin-bottom: 8px;
+      border-radius: 7px;
       cursor: pointer;
       transition: 0.18s;
+      font-size: 0.8rem;
     }
 
     .map-rank-item:hover {
@@ -581,21 +718,46 @@
       box-shadow: 0 0 0 1px var(--accent);
     }
 
+    .mvp-race-list {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      flex: 1;
+      justify-content: space-between;
+    }
+
+    .mvp-race-item {
+      background: var(--bg-input);
+      border: 1px solid var(--border-color);
+      border-radius: 7px;
+      padding: 5px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.8rem;
+    }
+
+    .mvp-race-item.top-1 {
+      border-color: var(--accent);
+      background: rgba(222, 155, 53, 0.1);
+    }
+
     .ct-tr-box {
       background: var(--bg-input);
       border: 1px solid var(--border-color);
-      border-radius: 10px;
-      padding: 12px;
-      margin: 12px 0;
+      border-radius: 9px;
+      padding: 8px 11px;
+      margin: 6px 0;
     }
 
     .ct-tr-bar {
-      height: 10px;
-      border-radius: 6px;
+      height: 8px;
+      border-radius: 5px;
       background: var(--bg-card);
       overflow: hidden;
       display: flex;
-      margin: 8px 0;
+      margin: 5px 0;
     }
 
     .toast {
@@ -659,26 +821,29 @@
       <div class="panel-card">
         <div class="panel-header">
           <div>
-            <h2>Registrar Novo Confronto</h2>
+            <h2 id="reg-form-title">Registrar Novo Confronto</h2>
             <div class="panel-subtitle">Preencha os dados da partida. O sistema identifica automaticamente nomes, tags e placares.</div>
           </div>
-          <button type="button" class="btn btn-secondary" onclick="carregarDadosPlanilha()">↻ Atualizar Dados da Planilha</button>
+          <div style="display:flex; gap:8px; align-items:center;">
+            <span id="editing-badge" class="badge-tag" style="display:none; border-color:var(--accent); color:var(--accent);">✏️ Editando Confronto</span>
+            <button type="button" class="btn btn-secondary" onclick="carregarDadosPlanilha()">↻ Atualizar Dados da Planilha</button>
+          </div>
         </div>
 
         <div class="grid-form">
           <div class="form-group">
             <label>Competição</label>
-            <input type="text" id="reg-comp" list="dl-competicoes" placeholder="Ex: Major Copenhagen" />
+            <input type="text" id="reg-comp" list="dl-competicoes" placeholder="Ex: Major Copenhagen" oninput="salvarUltimosCamposCompeticao()" />
           </div>
 
           <div class="form-group">
             <label>Temporada da Competição</label>
-            <input type="text" id="reg-temp" list="dl-temporadas" placeholder="Ex: 2026 / Split 1" />
+            <input type="text" id="reg-temp" list="dl-temporadas" placeholder="Ex: 2026 / Split 1" oninput="salvarUltimosCamposCompeticao()" />
           </div>
 
           <div class="form-group">
             <label>Fase da Competição</label>
-            <input type="text" id="reg-fase" list="dl-fases" placeholder="Ex: Fase de Grupos / Playoffs" />
+            <input type="text" id="reg-fase" list="dl-fases" placeholder="Ex: Fase de Grupos / Playoffs" oninput="salvarUltimosCamposCompeticao()" />
           </div>
 
           <div class="form-group">
@@ -724,6 +889,7 @@
         </div>
 
         <div style="margin-top: 20px; display: flex; justify-content: flex-end; gap: 10px;">
+          <button type="button" class="btn btn-secondary" id="btn-cancelar-edicao" style="display:none;" onclick="cancelarEdicaoConfronto()">Cancelar Edição</button>
           <button type="button" class="btn btn-secondary" onclick="limparFormularioRegistro()">Limpar Campos</button>
           <button type="button" class="btn btn-success" id="btn-salvar-confronto" onclick="salvarConfronto()">💾 Salvar Confronto</button>
         </div>
@@ -820,13 +986,14 @@
         <div class="panel-header">
           <div>
             <h2>Estatísticas de Confrontos & Composições</h2>
-            <div class="panel-subtitle">Compare elencos atuais, capitães, jogadores de ouro e histórico direto entre duas equipes.</div>
+            <div class="panel-subtitle">Compare elencos atuais, capitães, jogadores de ouro, desempenho CT/TR e histórico direto entre duas equipes.</div>
           </div>
+          <button type="button" class="btn btn-secondary" id="btn-limpar-mapa-h2h" style="display:none; padding:5px 10px; font-size:0.78rem;" onclick="selecionarMapaH2H(null)">Limpar Mapa Selecionado</button>
         </div>
 
-        <div class="filters-bar" style="grid-template-columns: 1.3fr 1.3fr 1fr 1fr 1fr;">
-          <input type="text" id="h2h-team1" list="dl-times-jogadores" placeholder="Time 1 (Nome, Tag ou Jogador)..." oninput="renderizarH2H()" />
-          <input type="text" id="h2h-team2" list="dl-times-jogadores" placeholder="Time 2 (Nome, Tag ou Jogador)..." oninput="renderizarH2H()" />
+        <div class="filters-bar" style="grid-template-columns: 1.25fr 1.25fr 1fr 1fr 1fr 1fr;">
+          <input type="text" id="h2h-team1" list="dl-times-jogadores" placeholder="Time 1 (Nome, Tag ou Jogador)..." oninput="salvarTimesSelecionados(); renderizarH2H();" />
+          <input type="text" id="h2h-team2" list="dl-times-jogadores" placeholder="Time 2 (Nome, Tag ou Jogador)..." oninput="salvarTimesSelecionados(); renderizarH2H();" />
           <select id="h2h-filter-comp" onchange="atualizarFiltrosDependentes('h2h'); renderizarH2H();">
             <option value="">Todas as Competições</option>
           </select>
@@ -835,6 +1002,9 @@
           </select>
           <select id="h2h-filter-fase" onchange="renderizarH2H()">
             <option value="">Todas as Fases</option>
+          </select>
+          <select id="h2h-filter-mapa" onchange="selecionarMapaH2H(this.value || null)">
+            <option value="">Todos os Mapas (CT/TR)</option>
           </select>
         </div>
 
@@ -854,12 +1024,12 @@
             <h2>Estatísticas Comparativas de Times</h2>
             <div class="panel-subtitle">Clique em qualquer Mapa/Local para destacar ambos os lados e ver o desempenho CT/TR específico no mapa.</div>
           </div>
-          <button type="button" class="btn btn-secondary" id="btn-limpar-mapa-selecionado" style="display:none;" onclick="selecionarMapaTimes(null)">Limpar Seleção de Mapa</button>
+          <button type="button" class="btn btn-secondary" id="btn-limpar-mapa-selecionado" style="display:none; padding:5px 10px; font-size:0.78rem;" onclick="selecionarMapaTimes(null)">Limpar Seleção de Mapa</button>
         </div>
 
         <div class="filters-bar" style="grid-template-columns: 1.3fr 1.3fr 1fr 1fr 1fr;">
-          <input type="text" id="st-team1" list="dl-times-jogadores" placeholder="Time 1 (Nome, Tag ou Jogador)..." oninput="renderizarEstatisticasTimes()" />
-          <input type="text" id="st-team2" list="dl-times-jogadores" placeholder="Time 2 (Nome, Tag ou Jogador)..." oninput="renderizarEstatisticasTimes()" />
+          <input type="text" id="st-team1" list="dl-times-jogadores" placeholder="Time 1 (Nome, Tag ou Jogador)..." oninput="salvarTimesSelecionados(); renderizarEstatisticasTimes();" />
+          <input type="text" id="st-team2" list="dl-times-jogadores" placeholder="Time 2 (Nome, Tag ou Jogador)..." oninput="salvarTimesSelecionados(); renderizarEstatisticasTimes();" />
           <select id="st-filter-comp" onchange="atualizarFiltrosDependentes('st'); renderizarEstatisticasTimes();">
             <option value="">Todas as Competições</option>
           </select>
@@ -886,6 +1056,16 @@
     // =========================================================================
     const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxy_q2Rp53peexmERI6-b_VRyRJ5sBjf1YxmT8Zfxtg8fKWoyD2M11h3HTlA9DEuO8O4A/exec';
 
+    const STORAGE_KEYS = {
+      comp: 'gc_cs_last_comp',
+      temp: 'gc_cs_last_temp',
+      fase: 'gc_cs_last_fase',
+      h2hT1: 'gc_cs_h2h_t1',
+      h2hT2: 'gc_cs_h2h_t2',
+      stT1: 'gc_cs_st_t1',
+      stT2: 'gc_cs_st_t2'
+    };
+
     const MAPAS_PADRAO = [
       'Mirage', 'Inferno', 'Nuke', 'Ancient', 'Anubis', 'Dust2', 'Vertigo', 'Train', 'Overpass'
     ];
@@ -899,17 +1079,72 @@
     };
 
     let parsedMatch = null;
+    let editingConfrontoId = null;
     let selectedMapForTeams = null;
+    let selectedMapForH2H = null;
+
+    // =========================================================================
+    // PERSISTÊNCIA LOCAL (COMPETIÇÃO/TEMPORADA/FASE E TIMES SELECIONADOS)
+    // =========================================================================
+    function salvarUltimosCamposCompeticao() {
+      try {
+        localStorage.setItem(STORAGE_KEYS.comp, document.getElementById('reg-comp').value);
+        localStorage.setItem(STORAGE_KEYS.temp, document.getElementById('reg-temp').value);
+        localStorage.setItem(STORAGE_KEYS.fase, document.getElementById('reg-fase').value);
+      } catch (e) {}
+    }
+
+    function restaurarUltimosCamposCompeticao() {
+      try {
+        const comp = localStorage.getItem(STORAGE_KEYS.comp);
+        const temp = localStorage.getItem(STORAGE_KEYS.temp);
+        const fase = localStorage.getItem(STORAGE_KEYS.fase);
+        if (comp !== null) document.getElementById('reg-comp').value = comp;
+        if (temp !== null) document.getElementById('reg-temp').value = temp;
+        if (fase !== null) document.getElementById('reg-fase').value = fase;
+      } catch (e) {}
+    }
+
+    function salvarTimesSelecionados() {
+      try {
+        localStorage.setItem(STORAGE_KEYS.h2hT1, document.getElementById('h2h-team1').value);
+        localStorage.setItem(STORAGE_KEYS.h2hT2, document.getElementById('h2h-team2').value);
+        localStorage.setItem(STORAGE_KEYS.stT1, document.getElementById('st-team1').value);
+        localStorage.setItem(STORAGE_KEYS.stT2, document.getElementById('st-team2').value);
+      } catch (e) {}
+    }
+
+    function restaurarTimesSelecionados() {
+      try {
+        const h1 = localStorage.getItem(STORAGE_KEYS.h2hT1);
+        const h2 = localStorage.getItem(STORAGE_KEYS.h2hT2);
+        const s1 = localStorage.getItem(STORAGE_KEYS.stT1);
+        const s2 = localStorage.getItem(STORAGE_KEYS.stT2);
+        if (h1 !== null) document.getElementById('h2h-team1').value = h1;
+        if (h2 !== null) document.getElementById('h2h-team2').value = h2;
+        if (s1 !== null) document.getElementById('st-team1').value = s1;
+        if (s2 !== null) document.getElementById('st-team2').value = s2;
+      } catch (e) {}
+    }
 
     // =========================================================================
     // NAVEGAÇÃO ENTRE ABAS
     // =========================================================================
+    function ativarAba(tabId) {
+      document.querySelectorAll('.tab-btn').forEach(b => {
+        b.classList.toggle('active', b.dataset.tab === tabId);
+      });
+      document.querySelectorAll('.tab-panel').forEach(p => {
+        p.classList.toggle('active', p.id === tabId);
+      });
+
+      const isStaticFullScreen = (tabId === 'tab-h2h' || tabId === 'tab-times');
+      document.body.classList.toggle('no-scroll-view', isStaticFullScreen);
+    }
+
     document.querySelectorAll('.tab-btn').forEach(btn => {
       btn.addEventListener('click', () => {
-        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-        document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
-        btn.classList.add('active');
-        document.getElementById(btn.dataset.tab).classList.add('active');
+        ativarAba(btn.dataset.tab);
       });
     });
 
@@ -1008,13 +1243,10 @@
     function resolveTeamSearch(query) {
       if (!query) return null;
       const q = query.trim().toLowerCase();
-      // 1. Nome ou Tag exato
       let team = DB.times.find(t => t.nome.toLowerCase() === q || t.tag.toLowerCase() === q);
       if (team) return team;
-      // 2. Nome ou Tag parcial
       team = DB.times.find(t => t.nome.toLowerCase().includes(q) || t.tag.toLowerCase().includes(q));
       if (team) return team;
-      // 3. Jogador da composição atual
       const player = DB.jogadores.find(p => p.nick.toLowerCase() === q || p.nick.toLowerCase().includes(q));
       if (player && player.timeAtual) {
         return getTeamByNameOrTag(player.timeAtual);
@@ -1041,9 +1273,10 @@
         .replace(/"/g, '&quot;');
     }
 
-    function teamLogoImg(logoUrl, alt = '') {
+    function teamLogoImg(logoUrl, alt = '', small = false) {
       if (!logoUrl) return '';
-      return `<img src="${escapeHtml(logoUrl)}" alt="${escapeHtml(alt)}" class="team-logo" onerror="this.style.display='none'">`;
+      const cls = small ? 'team-logo-sm' : 'team-logo';
+      return `<img src="${escapeHtml(logoUrl)}" alt="${escapeHtml(alt)}" class="${cls}" onerror="this.style.display='none'">`;
     }
 
     // =========================================================================
@@ -1079,7 +1312,6 @@
     }
 
     function popularDatalists() {
-      // Competições, Temporadas, Fases
       const comps = new Set();
       const temps = new Set();
       const fases = new Set();
@@ -1103,7 +1335,6 @@
       document.getElementById('dl-temporadas').innerHTML = [...temps].map(v => `<option value="${escapeHtml(v)}">`).join('');
       document.getElementById('dl-fases').innerHTML = [...fases].map(v => `<option value="${escapeHtml(v)}">`).join('');
 
-      // Times e Jogadores para pesquisa
       const opts = [];
       DB.times.forEach(t => {
         opts.push(`<option value="${escapeHtml(t.nome)}">${escapeHtml(t.tag)} - ${escapeHtml(t.nome)}</option>`);
@@ -1129,7 +1360,6 @@
         atualizarFiltrosDependentes(pref);
       });
 
-      // Naturalidades e Regiões na aba MVPs
       const nats = [...new Set(DB.jogadores.map(p => p.naturalidade).filter(Boolean))].sort();
       document.getElementById('mvp-filter-nat').innerHTML =
         `<option value="">Todas as Naturalidades</option>` +
@@ -1191,7 +1421,6 @@
         return;
       }
 
-      // 1. Extrair placar nos formatos: 2x0, 2 x 0, 2 a 0, 2 - 0, 2-0, 2:0
       const scoreRegex = /(\d+)\s*(?:x|a|-|:)\s*(\d+)/i;
       const scoreMatch = texto.match(scoreRegex);
 
@@ -1204,7 +1433,6 @@
       const p1 = parseInt(scoreMatch[1], 10);
       const p2 = parseInt(scoreMatch[2], 10);
 
-      // 2. Identificar os dois times mencionados no texto pela ordem de aparição
       const encontrados = [];
       const textoLower = texto.toLowerCase();
 
@@ -1235,8 +1463,7 @@
       const t1 = encontrados[0].team;
       const t2 = encontrados[1].team;
 
-      // Verifica se há menção explícita de derrota/perdeu para inverter, senão o primeiro time mencionado recebe p1
-      const perdeuRegex = /(perdeu|derrotado)/i;
+      const perdeuRegex = /\b(perdeu|derrotado)\b/i;
       let placar1 = p1;
       let placar2 = p2;
       if (perdeuRegex.test(textoLower) && p1 > p2) {
@@ -1344,7 +1571,7 @@
     }
 
     // GERENCIAMENTO DE MAPAS NO REGISTRO
-    function adicionarLinhaMapa() {
+    function adicionarLinhaMapa(dadosMapa = null) {
       const container = document.getElementById('mapas-container');
       const row = document.createElement('div');
       row.className = 'map-row';
@@ -1353,7 +1580,7 @@
       const t2Name = parsedMatch ? parsedMatch.time2.nome : 'Time 2';
 
       row.innerHTML = `
-        <input type="text" class="map-name-input" list="dl-mapas-cs" placeholder="Nome do Mapa / Local" />
+        <input type="text" class="map-name-input" list="dl-mapas-cs" placeholder="Nome do Mapa / Local" value="${dadosMapa ? escapeHtml(dadosMapa.mapa || '') : ''}" />
         <button type="button" class="btn btn-purple" title="Sortear Mapa" onclick="sortearMapaLinha(this)">🎲 Mapa</button>
 
         <select class="map-winner-select">
@@ -1361,7 +1588,7 @@
           <option value="${escapeHtml(t1Name)}">${escapeHtml(t1Name)}</option>
           <option value="${escapeHtml(t2Name)}">${escapeHtml(t2Name)}</option>
         </select>
-        <button type="button" class="btn btn-purple" title="Sortear Vencedor do Mapa" onclick="sortearVencedorMapaLinha(this)">🎲 Vencedor</button>
+        <button type="button" class="btn btn-purple" title="Sortear Vencedor do Mapa respeitando o placar" onclick="sortearVencedorMapaLinha(this)">🎲 Vencedor</button>
 
         <select class="map-ct-select" title="Melhor de CT">
           <option value="">Melhor CT...</option>
@@ -1380,6 +1607,12 @@
       `;
 
       container.appendChild(row);
+
+      if (dadosMapa) {
+        if (dadosMapa.vencedor) row.querySelector('.map-winner-select').value = dadosMapa.vencedor;
+        if (dadosMapa.melhor_ct) row.querySelector('.map-ct-select').value = dadosMapa.melhor_ct;
+        if (dadosMapa.melhor_tr) row.querySelector('.map-tr-select').value = dadosMapa.melhor_tr;
+      }
     }
 
     function atualizarOpcoesVencedorMapas() {
@@ -1427,12 +1660,46 @@
 
     function sortearVencedorMapaLinha(btn) {
       if (!parsedMatch) {
-        showToast('Identifique os 2 times no campo Resultado primeiro.', true);
+        showToast('Identifique os 2 times e o placar no campo Resultado primeiro.', true);
         return;
       }
+
       const row = btn.closest('.map-row');
-      const times = [parsedMatch.time1.nome, parsedMatch.time2.nome];
-      row.querySelector('.map-winner-select').value = times[Math.floor(Math.random() * times.length)];
+      const t1 = parsedMatch.time1.nome;
+      const t2 = parsedMatch.time2.nome;
+      const max1 = parsedMatch.placar1;
+      const max2 = parsedMatch.placar2;
+
+      // Conta quantos mapas já estão atribuídos a cada time nas OUTRAS linhas
+      let usadosT1 = 0;
+      let usadosT2 = 0;
+      document.querySelectorAll('.map-row').forEach(r => {
+        if (r === row) return;
+        const val = r.querySelector('.map-winner-select').value;
+        if (val === t1) usadosT1++;
+        else if (val === t2) usadosT2++;
+      });
+
+      const restamT1 = Math.max(0, max1 - usadosT1);
+      const restamT2 = Math.max(0, max2 - usadosT2);
+
+      const candidatos = [];
+      if (restamT1 > 0) candidatos.push(t1);
+      if (restamT2 > 0) candidatos.push(t2);
+
+      // Se ambos zeraram (ex: usuário adicionou mais linhas que o placar), respeita apenas quem pontuou (> 0)
+      if (!candidatos.length) {
+        if (max1 > 0) candidatos.push(t1);
+        if (max2 > 0) candidatos.push(t2);
+      }
+
+      if (!candidatos.length) {
+        showToast('O placar atual é 0 x 0, não há vencedor de mapa para sortear.', true);
+        return;
+      }
+
+      const escolhido = candidatos[Math.floor(Math.random() * candidatos.length)];
+      row.querySelector('.map-winner-select').value = escolhido;
     }
 
     function sortearLadosMapaLinha(btn) {
@@ -1447,12 +1714,63 @@
     }
 
     function limparFormularioRegistro() {
+      editingConfrontoId = null;
+      document.getElementById('reg-form-title').textContent = 'Registrar Novo Confronto';
+      document.getElementById('editing-badge').style.display = 'none';
+      document.getElementById('btn-cancelar-edicao').style.display = 'none';
+      document.getElementById('btn-salvar-confronto').textContent = '💾 Salvar Confronto';
+
       document.getElementById('reg-resultado').value = '';
       document.getElementById('reg-mvp').innerHTML = `<option value="">Selecione ou sorteie o MVP...</option>`;
       document.getElementById('mapas-container').innerHTML = '';
       parsedMatch = null;
       analisarTextoResultado();
       adicionarLinhaMapa();
+    }
+
+    function cancelarEdicaoConfronto() {
+      limparFormularioRegistro();
+      restaurarUltimosCamposCompeticao();
+      showToast('Edição cancelada.');
+    }
+
+    function editarConfronto(id) {
+      const c = DB.confrontos.find(item => item.id === id);
+      if (!c) {
+        showToast('Confronto não encontrado para edição.', true);
+        return;
+      }
+
+      editingConfrontoId = c.id;
+      document.getElementById('reg-form-title').textContent = 'Editar Confronto';
+      document.getElementById('editing-badge').style.display = 'inline-block';
+      document.getElementById('btn-cancelar-edicao').style.display = 'inline-flex';
+      document.getElementById('btn-salvar-confronto').textContent = '💾 Salvar Alterações';
+
+      document.getElementById('reg-comp').value = c.competicao || '';
+      document.getElementById('reg-temp').value = c.temporada || '';
+      document.getElementById('reg-fase').value = c.fase || '';
+      document.getElementById('reg-rodada').value = c.rodada || 1;
+
+      const textoRes = c.resumoTexto || `${c.time1} ${c.placar1} x ${c.placar2} ${c.time2}`;
+      document.getElementById('reg-resultado').value = textoRes;
+      analisarTextoResultado();
+
+      if (c.mvp) {
+        document.getElementById('reg-mvp').value = c.mvp;
+      }
+
+      const container = document.getElementById('mapas-container');
+      container.innerHTML = '';
+      if (c.mapas && c.mapas.length) {
+        c.mapas.forEach(m => adicionarLinhaMapa(m));
+      } else {
+        adicionarLinhaMapa();
+      }
+
+      ativarAba('tab-registrar');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      showToast('Confronto carregado para edição.');
     }
 
     async function salvarConfronto() {
@@ -1468,7 +1786,8 @@
         return;
       }
 
-      // Descobre em qual time o MVP estava no momento do confronto
+      salvarUltimosCamposCompeticao();
+
       let timeMvp = '';
       if (mvp) {
         const selectedOption = mvpSel.options[mvpSel.selectedIndex];
@@ -1486,8 +1805,10 @@
         }
       });
 
+      const isEditing = Boolean(editingConfrontoId);
       const payload = {
-        action: 'create_confronto',
+        action: isEditing ? 'update_confronto' : 'create_confronto',
+        id: editingConfrontoId || undefined,
         competicao,
         temporada,
         fase,
@@ -1514,21 +1835,38 @@
           throw new Error('Configure a URL do Apps Script (SCRIPT_URL).');
         }
 
+        // Caso o Apps Script ainda não possua rota específica update_confronto, recria após deletar o antigo se necessário
         const res = await fetch(SCRIPT_URL, {
           method: 'POST',
           body: JSON.stringify(payload)
         });
         const json = await res.json();
-        if (json.status !== 'ok') throw new Error(json.message || 'Erro ao salvar');
 
-        showToast('Confronto registrado com sucesso!');
+        if (json.status !== 'ok' && isEditing) {
+          // Fallback automático caso o backend só aceite delete + create
+          await fetch(SCRIPT_URL, {
+            method: 'POST',
+            body: JSON.stringify({ action: 'delete_confronto', id: editingConfrontoId })
+          });
+          const resCreate = await fetch(SCRIPT_URL, {
+            method: 'POST',
+            body: JSON.stringify({ ...payload, action: 'create_confronto' })
+          });
+          const jsonCreate = await resCreate.json();
+          if (jsonCreate.status !== 'ok') throw new Error(jsonCreate.message || 'Erro ao atualizar confronto');
+        } else if (json.status !== 'ok') {
+          throw new Error(json.message || 'Erro ao salvar');
+        }
+
+        showToast(isEditing ? 'Confronto atualizado com sucesso!' : 'Confronto registrado com sucesso!');
         limparFormularioRegistro();
+        restaurarUltimosCamposCompeticao();
         await carregarDadosPlanilha();
       } catch (err) {
         showToast('Erro ao salvar: ' + err.message, true);
       } finally {
         btn.disabled = false;
-        btn.textContent = '💾 Salvar Confronto';
+        btn.textContent = editingConfrontoId ? '💾 Salvar Alterações' : '💾 Salvar Confronto';
       }
     }
 
@@ -1549,7 +1887,7 @@
     }
 
     // =========================================================================
-    // ABA 2: HISTÓRICO DE CONFRONTOS (ORDENADO POR COMPETIÇÃO, TEMPORADA, FASE, RODADA)
+    // ABA 2: HISTÓRICO DE CONFRONTOS (COM LOGOS DOS TIMES + BOTÃO EDITAR)
     // =========================================================================
     function renderizarHistorico() {
       const search = document.getElementById('hist-search').value.trim().toLowerCase();
@@ -1568,7 +1906,6 @@
         return true;
       });
 
-      // Ordenação respeitando Competição -> Temporada -> Fase -> Rodada
       lista.sort((a, b) => {
         return a.competicao.localeCompare(b.competicao) ||
                a.temporada.localeCompare(b.temporada) ||
@@ -1585,8 +1922,8 @@
       }
 
       tbody.innerHTML = lista.map(c => {
-        const t1Obj = getTeamByNameOrTag(c.time1);
-        const t2Obj = getTeamByNameOrTag(c.time2);
+        const t1Obj = getTeamByNameOrTag(c.time1) || getTeamByNameOrTag(c.tag1);
+        const t2Obj = getTeamByNameOrTag(c.time2) || getTeamByNameOrTag(c.tag2);
         const logo1 = c.logo1 || t1Obj?.logo || '';
         const logo2 = c.logo2 || t2Obj?.logo || '';
 
@@ -1628,8 +1965,9 @@
                 ? `<div class="team-pill">${teamLogoImg(logoMvp, c.timeMvp)} ${formatPlayerSpan(c.mvp)}</div>`
                 : `<span style="color:var(--text-muted);">-</span>`}
             </td>
-            <td style="text-align:center;">
-              <button type="button" class="btn btn-danger" style="padding:5px 9px;" onclick="excluirConfronto('${escapeHtml(c.id)}')">🗑️</button>
+            <td style="text-align:center; white-space:nowrap;">
+              <button type="button" class="btn btn-edit" style="padding:5px 9px; margin-right:4px;" title="Editar confronto" onclick="editarConfronto('${escapeHtml(c.id)}')">✏️</button>
+              <button type="button" class="btn btn-danger" style="padding:5px 9px;" title="Excluir confronto" onclick="excluirConfronto('${escapeHtml(c.id)}')">🗑️</button>
             </td>
           </tr>
         `;
@@ -1713,11 +2051,19 @@
     }
 
     // =========================================================================
-    // ABA 4: ESTATÍSTICAS DE CONFRONTOS (H2H + ELENCOS ATUAIS + MAPAS EM COMUM)
+    // ABA 4: ESTATÍSTICAS DE CONFRONTOS (H2H + ELENCOS ATUAIS + COMPARAÇÃO CT/TR)
     // =========================================================================
     function contarMvpsRodadaJogador(nick, jogosFiltrados) {
       const n = nick.toLowerCase();
       return jogosFiltrados.filter(c => c.mvp && c.mvp.toLowerCase() === n).length;
+    }
+
+    function selecionarMapaH2H(mapa) {
+      selectedMapForH2H = (selectedMapForH2H === mapa) ? null : mapa;
+      const selEl = document.getElementById('h2h-filter-mapa');
+      if (selEl) selEl.value = selectedMapForH2H || '';
+      document.getElementById('btn-limpar-mapa-h2h').style.display = selectedMapForH2H ? 'inline-flex' : 'none';
+      renderizarH2H();
     }
 
     function renderizarH2H() {
@@ -1732,7 +2078,7 @@
       const container = document.getElementById('h2h-content');
 
       if (!t1 || !t2) {
-        container.innerHTML = `<div style="color:var(--text-muted); padding:20px; text-align:center;">Pesquise e selecione os <strong>2 times</strong> (por Nome, Tag ou Jogador) acima para visualizar composições, capitães, jogador de ouro e estatísticas de confronto direto.</div>`;
+        container.innerHTML = `<div style="color:var(--text-muted); padding:20px; text-align:center;">Pesquise e selecione os <strong>2 times</strong> (por Nome, Tag ou Jogador) acima para visualizar composições, capitães, jogador de ouro, comparação CT/TR e estatísticas de confronto direto.</div>`;
         return;
       }
 
@@ -1754,6 +2100,7 @@
 
       let vit1 = 0, vit2 = 0, empates = 0;
       const h2hMapsStats = {};
+      let ct1Geral = 0, ct2Geral = 0, tr1Geral = 0, tr2Geral = 0;
 
       h2hGames.forEach(c => {
         if (c.vencedor.toLowerCase() === t1.nome.toLowerCase()) vit1++;
@@ -1762,12 +2109,66 @@
 
         (c.mapas || []).forEach(m => {
           if (!m.mapa) return;
-          if (!h2hMapsStats[m.mapa]) h2hMapsStats[m.mapa] = { total: 0, v1: 0, v2: 0 };
+          if (!h2hMapsStats[m.mapa]) {
+            h2hMapsStats[m.mapa] = { total: 0, v1: 0, v2: 0, ct1: 0, ct2: 0, tr1: 0, tr2: 0 };
+          }
           h2hMapsStats[m.mapa].total++;
           if (m.vencedor && m.vencedor.toLowerCase() === t1.nome.toLowerCase()) h2hMapsStats[m.mapa].v1++;
           if (m.vencedor && m.vencedor.toLowerCase() === t2.nome.toLowerCase()) h2hMapsStats[m.mapa].v2++;
+
+          if (m.melhor_ct) {
+            if (m.melhor_ct.toLowerCase() === t1.nome.toLowerCase()) {
+              ct1Geral++;
+              h2hMapsStats[m.mapa].ct1++;
+            } else if (m.melhor_ct.toLowerCase() === t2.nome.toLowerCase()) {
+              ct2Geral++;
+              h2hMapsStats[m.mapa].ct2++;
+            }
+          }
+          if (m.melhor_tr) {
+            if (m.melhor_tr.toLowerCase() === t1.nome.toLowerCase()) {
+              tr1Geral++;
+              h2hMapsStats[m.mapa].tr1++;
+            } else if (m.melhor_tr.toLowerCase() === t2.nome.toLowerCase()) {
+              tr2Geral++;
+              h2hMapsStats[m.mapa].tr2++;
+            }
+          }
         });
       });
+
+      // Atualiza seletor de mapas do confronto direto
+      const mapSelect = document.getElementById('h2h-filter-mapa');
+      const mapasDisponiveis = Object.keys(h2hMapsStats).sort();
+      if (selectedMapForH2H && !mapasDisponiveis.includes(selectedMapForH2H)) {
+        selectedMapForH2H = null;
+        document.getElementById('btn-limpar-mapa-h2h').style.display = 'none';
+      }
+      mapSelect.innerHTML = `<option value="">Todos os Mapas (CT/TR)</option>` +
+        mapasDisponiveis.map(m => `<option value="${escapeHtml(m)}">${escapeHtml(m)} (${h2hMapsStats[m].total}x)</option>`).join('');
+      mapSelect.value = selectedMapForH2H || '';
+
+      // Dados CT/TR para exibição (geral ou mapa selecionado)
+      let ct1 = ct1Geral, ct2 = ct2Geral, tr1 = tr1Geral, tr2 = tr2Geral;
+      let tituloCtTr = 'COMPARATIVO CT / TR (GERAL DO CONFRONTO)';
+      if (selectedMapForH2H && h2hMapsStats[selectedMapForH2H]) {
+        const ms = h2hMapsStats[selectedMapForH2H];
+        ct1 = ms.ct1;
+        ct2 = ms.ct2;
+        tr1 = ms.tr1;
+        tr2 = ms.tr2;
+        tituloCtTr = `COMPARATIVO CT / TR EM: ${selectedMapForH2H.toUpperCase()}`;
+      }
+
+      const totCt = ct1 + ct2;
+      const pctCt1 = totCt ? Math.round((ct1 / totCt) * 100) : 50;
+      const pctCt2 = totCt ? 100 - pctCt1 : 50;
+      const melhorCtTexto = ct1 > ct2 ? `Melhor CT: ${t1.tag}` : (ct2 > ct1 ? `Melhor CT: ${t2.tag}` : 'CT Empatado');
+
+      const totTr = tr1 + tr2;
+      const pctTr1 = totTr ? Math.round((tr1 / totTr) * 100) : 50;
+      const pctTr2 = totTr ? 100 - pctTr1 : 50;
+      const melhorTrTexto = tr1 > tr2 ? `Melhor TR: ${t1.tag}` : (tr2 > tr1 ? `Melhor TR: ${t2.tag}` : 'TR Empatado');
 
       // Jogador de Ouro (Mais MVP de Rodadas entre os jogadores dos dois times)
       const todosJogadores = [...elenco1, ...elenco2].map(p => ({
@@ -1798,55 +2199,59 @@
 
         return `
           <div class="roster-box ${cssClass}">
-            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
-              <div style="display:flex; align-items:center; gap:12px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+              <div style="display:flex; align-items:center; gap:10px;">
                 ${team.logo ? `<img src="${escapeHtml(team.logo)}" class="team-logo-lg" alt="">` : ''}
                 <div>
-                  <div style="font-size:1.1rem; font-weight:800;">${escapeHtml(team.nome)}</div>
-                  <div style="display:flex; gap:6px; margin-top:4px; flex-wrap:wrap;">
+                  <div style="font-size:1.05rem; font-weight:800;">${escapeHtml(team.nome)}</div>
+                  <div style="display:flex; gap:5px; margin-top:4px; flex-wrap:wrap;">
                     <span class="badge-tag">${escapeHtml(team.tag)}</span>
                     <span class="badge-tag">${escapeHtml(team.regiao || 'Sem Região')}</span>
                     <span class="badge-tag">Capitão: ${capitao ? escapeHtml(capitao.nick) : 'N/D'}</span>
                   </div>
                 </div>
               </div>
-              <div class="stat-mini-box" style="padding:8px 14px;">
-                <div style="font-size:0.7rem; color:var(--text-muted);">TÍTULOS</div>
-                <div class="num" style="font-size:1.25rem; color:var(--accent);">${team.titulos}</div>
+              <div class="stat-mini-box" style="padding:6px 12px;">
+                <div style="font-size:0.68rem; color:var(--text-muted);">TÍTULOS</div>
+                <div class="num" style="font-size:1.15rem; color:var(--accent);">${team.titulos}</div>
               </div>
             </div>
 
-            <table>
-              <thead>
-                <tr>
-                  <th>Jogador (● Novato)</th>
-                  <th>Nat.</th>
-                  <th style="text-align:center;">Títulos</th>
-                  <th style="text-align:center;">MVPs</th>
-                  <th style="text-align:center;">MVP Rod.</th>
-                </tr>
-              </thead>
-              <tbody>
-                ${rows || `<tr><td colspan="5" style="text-align:center; color:var(--text-muted);">Sem jogadores cadastrados</td></tr>`}
-              </tbody>
-            </table>
+            <div style="flex:1; display:flex; flex-direction:column; justify-content:center;">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Jogador (● Novato)</th>
+                    <th>Nat.</th>
+                    <th style="text-align:center;">Títulos</th>
+                    <th style="text-align:center;">MVPs</th>
+                    <th style="text-align:center;">MVP Rod.</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${rows || `<tr><td colspan="5" style="text-align:center; color:var(--text-muted);">Sem jogadores cadastrados</td></tr>`}
+                </tbody>
+              </table>
+            </div>
           </div>
         `;
       }
 
-      const h2hMapsHtml = Object.entries(h2hMapsStats).map(([mapa, st]) => `
-        <div class="map-chip" style="padding:8px 12px;">
-          <div>
-            <strong>${escapeHtml(mapa)}</strong>
-            <span style="color:var(--text-muted); margin-left:6px;">(${st.total}x)</span>
+      const h2hMapsHtml = Object.entries(h2hMapsStats).map(([mapa, st]) => {
+        const isSel = selectedMapForH2H === mapa;
+        return `
+          <div class="h2h-map-card ${isSel ? 'highlighted' : ''}" onclick="selecionarMapaH2H('${escapeHtml(mapa)}')" title="Clique para filtrar comparativo CT/TR neste mapa">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:3px;">
+              <strong style="color:var(--accent);">${escapeHtml(mapa)}</strong>
+              <span style="color:var(--text-muted); font-size:0.72rem;">${st.total}x</span>
+            </div>
+            <div style="display:flex; justify-content:space-between; font-size:0.75rem;">
+              <span style="color:var(--male-color); font-weight:700;">${escapeHtml(t1.tag)}: ${st.v1}V</span>
+              <span style="color:var(--loss-color); font-weight:700;">${escapeHtml(t2.tag)}: ${st.v2}V</span>
+            </div>
           </div>
-          <div>
-            <span style="color:var(--male-color); font-weight:700;">${escapeHtml(t1.tag)}: ${st.v1}V</span>
-            <span style="color:var(--text-muted); margin:0 6px;">|</span>
-            <span style="color:var(--loss-color); font-weight:700;">${escapeHtml(t2.tag)}: ${st.v2}V</span>
-          </div>
-        </div>
-      `).join('');
+        `;
+      }).join('');
 
       container.innerHTML = `
         <div class="h2h-layout">
@@ -1855,39 +2260,78 @@
             ${renderRosterCard(t2, elenco2, 'team-2')}
           </div>
 
-          <div class="roster-box">
-            <div style="display:flex; justify-content:space-between; align-items:center;">
-              <strong>ESTATÍSTICAS (${escapeHtml(t1.tag)} vs ${escapeHtml(t2.tag)})</strong>
-              <span class="badge-tag">${h2hGames.length} jogo(s)</span>
+          <div class="roster-box" style="justify-content:space-between;">
+            <div>
+              <div style="display:flex; justify-content:space-between; align-items:center;">
+                <strong style="font-size:0.95rem; display:inline-flex; align-items:center; gap:6px;">
+                  ${teamLogoImg(t1.logo, t1.nome, true)}
+                  ESTATÍSTICAS (${escapeHtml(t1.tag)} vs ${escapeHtml(t2.tag)})
+                  ${teamLogoImg(t2.logo, t2.nome, true)}
+                </strong>
+                <span class="badge-tag">${h2hGames.length} jogo(s)</span>
+              </div>
+
+              <div class="h2h-score-boxes">
+                <div class="stat-mini-box" style="border-color: var(--male-color);">
+                  <div style="font-size:0.72rem; color:var(--male-color); font-weight:700;">VIT. ${escapeHtml(t1.tag)}</div>
+                  <div class="num">${vit1}</div>
+                </div>
+                <div class="stat-mini-box" style="border-color: var(--draw-color);">
+                  <div style="font-size:0.72rem; color:var(--draw-color); font-weight:700;">EMPATES</div>
+                  <div class="num">${empates}</div>
+                </div>
+                <div class="stat-mini-box" style="border-color: var(--loss-color);">
+                  <div style="font-size:0.72rem; color:var(--loss-color); font-weight:700;">VIT. ${escapeHtml(t2.tag)}</div>
+                  <div class="num">${vit2}</div>
+                </div>
+              </div>
+
+              <div class="ct-tr-box" style="border-color: var(--accent);">
+                <div style="font-size:0.73rem; color:var(--accent); font-weight:800;">👑 JOGADOR DE OURO (MAIS MVP DE RODADAS)</div>
+                <div style="margin-top:4px; font-size:0.92rem;">
+                  ${jogadorDeOuro
+                    ? `${formatPlayerSpan(jogadorDeOuro.nick)} <span class="badge-tag">${escapeHtml(jogadorDeOuro.timeAtual)}</span> — <strong>${jogadorDeOuro.mvpRodadas}x MVP</strong>`
+                    : `<span style="color:var(--text-muted); font-size:0.8rem;">Nenhum MVP de Rodada registrado para estes elencos no filtro atual.</span>`}
+                </div>
+              </div>
+
+              <!-- COMPARATIVO CT / TR NO CONFRONTO DIRETO (OU MAPA SELECIONADO) -->
+              <div class="ct-tr-box" style="${selectedMapForH2H ? 'border-color: var(--accent);' : ''}">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
+                  <span style="font-size:0.73rem; color:var(--text-muted); font-weight:800;">🛡️🗡️ ${escapeHtml(tituloCtTr)}</span>
+                </div>
+
+                <div style="margin-top:4px;">
+                  <div style="display:flex; justify-content:space-between; font-size:0.74rem; font-weight:700;">
+                    <span style="color:var(--male-color);">${escapeHtml(t1.tag)}: ${ct1}x CT (${pctCt1}%)</span>
+                    <span style="color:var(--ct-color);">${escapeHtml(melhorCtTexto)}</span>
+                    <span style="color:var(--loss-color);">${escapeHtml(t2.tag)}: ${ct2}x CT (${pctCt2}%)</span>
+                  </div>
+                  <div class="ct-tr-bar">
+                    <div style="width:${pctCt1}%; background:var(--male-color);"></div>
+                    <div style="width:${pctCt2}%; background:var(--loss-color);"></div>
+                  </div>
+                </div>
+
+                <div style="margin-top:6px;">
+                  <div style="display:flex; justify-content:space-between; font-size:0.74rem; font-weight:700;">
+                    <span style="color:var(--male-color);">${escapeHtml(t1.tag)}: ${tr1}x TR (${pctTr1}%)</span>
+                    <span style="color:var(--tr-color);">${escapeHtml(melhorTrTexto)}</span>
+                    <span style="color:var(--loss-color);">${escapeHtml(t2.tag)}: ${tr2}x TR (${pctTr2}%)</span>
+                  </div>
+                  <div class="ct-tr-bar">
+                    <div style="width:${pctTr1}%; background:var(--male-color);"></div>
+                    <div style="width:${pctTr2}%; background:var(--loss-color);"></div>
+                  </div>
+                </div>
+              </div>
             </div>
 
-            <div class="h2h-score-boxes">
-              <div class="stat-mini-box" style="border-color: var(--male-color);">
-                <div style="font-size:0.75rem; color:var(--male-color); font-weight:700;">VIT. ${escapeHtml(t1.tag)}</div>
-                <div class="num">${vit1}</div>
+            <div>
+              <div style="font-size:0.76rem; font-weight:700; margin-bottom:6px; color:var(--text-muted);">📍 MAPAS / LOCAIS DO CONFRONTO DIRETO (CLIQUE PARA FILTRAR CT/TR)</div>
+              <div class="h2h-maps-grid">
+                ${h2hMapsHtml || `<div style="color:var(--text-muted); font-size:0.8rem;">Nenhum mapa registrado entre essas duas equipes neste filtro.</div>`}
               </div>
-              <div class="stat-mini-box" style="border-color: var(--draw-color);">
-                <div style="font-size:0.75rem; color:var(--draw-color); font-weight:700;">EMPATES</div>
-                <div class="num">${empates}</div>
-              </div>
-              <div class="stat-mini-box" style="border-color: var(--loss-color);">
-                <div style="font-size:0.75rem; color:var(--loss-color); font-weight:700;">VIT. ${escapeHtml(t2.tag)}</div>
-                <div class="num">${vit2}</div>
-              </div>
-            </div>
-
-            <div class="ct-tr-box" style="border-color: var(--accent);">
-              <div style="font-size:0.76rem; color:var(--accent); font-weight:800;">👑 JOGADOR DE OURO (MAIS MVP DE RODADAS)</div>
-              <div style="margin-top:6px; font-size:1rem;">
-                ${jogadorDeOuro
-                  ? `${formatPlayerSpan(jogadorDeOuro.nick)} <span class="badge-tag">${escapeHtml(jogadorDeOuro.timeAtual)}</span> — <strong>${jogadorDeOuro.mvpRodadas}x MVP de Rodada</strong>`
-                  : `<span style="color:var(--text-muted); font-size:0.85rem;">Nenhum MVP de Rodada registrado para estes elencos no filtro atual.</span>`}
-              </div>
-            </div>
-
-            <div style="margin-top:14px;">
-              <div style="font-size:0.82rem; font-weight:700; margin-bottom:8px; color:var(--text-muted);">📍 MAPAS / LOCAIS DO CONFRONTO DIRETO</div>
-              ${h2hMapsHtml || `<div style="color:var(--text-muted); font-size:0.84rem;">Nenhum mapa registrado entre essas duas equipes neste filtro.</div>`}
             </div>
           </div>
         </div>
@@ -1977,7 +2421,6 @@
       const st1 = calcularStatsTime(t1.nome, jogosEscopo);
       const st2 = calcularStatsTime(t2.nome, jogosEscopo);
 
-      // Corrida pelo MVP no centro (jogadores dos 2 times ordenados por MVP de Rodadas)
       const elenco1 = getElencoAtual(t1.nome).map(p => ({ ...p, team: t1, mvps: contarMvpsRodadaJogador(p.nick, jogosEscopo) }));
       const elenco2 = getElencoAtual(t2.nome).map(p => ({ ...p, team: t2, mvps: contarMvpsRodadaJogador(p.nick, jogosEscopo) }));
       const corridaMvp = [...elenco1, ...elenco2].sort((a, b) => b.mvps - a.mvps || a.nick.localeCompare(b.nick));
@@ -1991,7 +2434,7 @@
         if (stats.ctTotal > stats.trTotal) melhorLadoGeral = `Melhor de CT (${stats.ctTotal}x vs ${stats.trTotal}x TR)`;
         else if (stats.trTotal > stats.ctTotal) melhorLadoGeral = `Melhor de TR (${stats.trTotal}x vs ${stats.ctTotal}x CT)`;
 
-        // Estatística CT/TR específica do mapa selecionado
+        // Estatística CT/TR específica do mapa selecionado (sempre renderiza nos 2 times quando há mapa selecionado)
         let mapaCtTrHtml = '';
         if (selectedMapForTeams) {
           const mData = stats.mapsByName[selectedMapForTeams];
@@ -2002,23 +2445,23 @@
             const ladoM = mData.ct > mData.tr ? 'Melhor de CT' : (mData.tr > mData.ct ? 'Melhor de TR' : 'Equilibrado CT/TR');
             mapaCtTrHtml = `
               <div class="ct-tr-box" style="border-color: var(--accent);">
-                <div style="font-size:0.78rem; color:var(--accent); font-weight:800;">📍 DESEMPENHO CT/TR EM: ${escapeHtml(selectedMapForTeams.toUpperCase())}</div>
-                <div style="font-size:0.86rem; margin-top:4px; font-weight:700;">${ladoM} (${mData.ct} CT / ${mData.tr} TR)</div>
+                <div style="font-size:0.73rem; color:var(--accent); font-weight:800;">📍 DESEMPENHO CT/TR EM: ${escapeHtml(selectedMapForTeams.toUpperCase())} (${escapeHtml(team.tag)})</div>
+                <div style="font-size:0.82rem; margin-top:2px; font-weight:700;">${ladoM} (${mData.ct} CT / ${mData.tr} TR)</div>
                 <div class="ct-tr-bar">
                   <div style="width:${ctM}%; background:var(--ct-color);"></div>
                   <div style="width:${trM}%; background:var(--tr-color);"></div>
                 </div>
-                <div style="display:flex; justify-content:space-between; font-size:0.75rem;">
-                  <span style="color:var(--ct-color);">CT: ${ctM}%</span>
-                  <span style="color:var(--tr-color);">TR: ${trM}%</span>
+                <div style="display:flex; justify-content:space-between; font-size:0.72rem;">
+                  <span style="color:var(--ct-color);">CT: ${ctM}% (${mData.ct})</span>
+                  <span style="color:var(--tr-color);">TR: ${trM}% (${mData.tr})</span>
                 </div>
               </div>
             `;
           } else {
             mapaCtTrHtml = `
               <div class="ct-tr-box" style="border-color: var(--accent);">
-                <div style="font-size:0.78rem; color:var(--accent); font-weight:800;">📍 DESEMPENHO CT/TR EM: ${escapeHtml(selectedMapForTeams.toUpperCase())}</div>
-                <div style="font-size:0.82rem; color:var(--text-muted); margin-top:4px;">Sem registros de CT/TR neste mapa para ${escapeHtml(team.tag)}.</div>
+                <div style="font-size:0.73rem; color:var(--accent); font-weight:800;">📍 DESEMPENHO CT/TR EM: ${escapeHtml(selectedMapForTeams.toUpperCase())} (${escapeHtml(team.tag)})</div>
+                <div style="font-size:0.78rem; color:var(--text-muted); margin-top:3px;">Sem registros de CT/TR neste mapa para ${escapeHtml(team.tag)}.</div>
               </div>
             `;
           }
@@ -2028,7 +2471,6 @@
           const otherM = otherStats.mapsByName[m.mapa];
           const otherWinRate = otherM && otherM.jogados ? Math.round((otherM.vitorias / otherM.jogados) * 100) : -1;
 
-          // Logo do time melhor neste mapa entre os 2 selecionados
           let betterLogo = '';
           if (m.winRate > otherWinRate) betterLogo = team.logo;
           else if (otherWinRate > m.winRate) betterLogo = otherTeam.logo;
@@ -2037,13 +2479,13 @@
 
           return `
             <div class="map-rank-item ${isSelected ? 'highlighted' : ''}" onclick="selecionarMapaTimes('${escapeHtml(m.mapa)}')">
-              <div style="display:flex; align-items:center; gap:8px;">
-                <span style="color:var(--text-muted); font-size:0.78rem; font-weight:700;">${idx + 1}º</span>
-                <strong>${escapeHtml(m.mapa)}</strong>
-                ${betterLogo ? teamLogoImg(betterLogo, 'Melhor no mapa') : ''}
-                <span class="badge-tag">${m.jogados}x</span>
+              <div style="display:flex; align-items:center; gap:6px; min-width:0;">
+                <span style="color:var(--text-muted); font-size:0.74rem; font-weight:700;">${idx + 1}º</span>
+                <strong style="white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escapeHtml(m.mapa)}</strong>
+                ${betterLogo ? teamLogoImg(betterLogo, 'Melhor no mapa', true) : ''}
+                <span class="badge-tag" style="padding:1px 5px; font-size:0.68rem;">${m.jogados}x</span>
               </div>
-              <div style="font-size:0.82rem; display:flex; align-items:center; gap:8px;">
+              <div style="font-size:0.76rem; display:flex; align-items:center; gap:5px; white-space:nowrap;">
                 <span style="color:var(--win-color); font-weight:700;">${m.vitorias}V (${m.winRate}%)</span>
                 <span style="color:var(--text-muted);">|</span>
                 <span style="color:var(--loss-color); font-weight:700;">${m.derrotas}D (${m.lossRate}%)</span>
@@ -2054,29 +2496,29 @@
 
         return `
           <div class="roster-box ${borderClass}">
-            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
-              <div style="display:flex; align-items:center; gap:10px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+              <div style="display:flex; align-items:center; gap:9px;">
                 ${team.logo ? `<img src="${escapeHtml(team.logo)}" class="team-logo-lg" alt="">` : ''}
                 <div>
-                  <div style="font-size:1.08rem; font-weight:800;">${escapeHtml(team.nome)}</div>
+                  <div style="font-size:1.02rem; font-weight:800;">${escapeHtml(team.nome)}</div>
                   <span class="badge-tag">${escapeHtml(team.tag)} • ${escapeHtml(team.regiao || '')}</span>
                 </div>
               </div>
-              <div style="text-align:right; font-size:0.82rem;">
+              <div style="text-align:right; font-size:0.78rem;">
                 <div><strong>${stats.jogos}</strong> jogos</div>
                 <div style="color:var(--win-color);">${stats.vitorias}V • <span style="color:var(--loss-color);">${stats.derrotas}D</span> • <span style="color:var(--draw-color);">${stats.empates}E</span></div>
               </div>
             </div>
 
-            <!-- ESTATÍSTICA GERAL CT vs TR -->
+            <!-- ESTATÍSTICA GERAL CT vs TR INDIVIDUAL DO TIME -->
             <div class="ct-tr-box">
-              <div style="font-size:0.75rem; color:var(--text-muted); font-weight:700;">LADO DOMINANTE (GERAL)</div>
-              <div style="font-size:0.86rem; font-weight:700; margin-top:3px;">${melhorLadoGeral}</div>
+              <div style="font-size:0.71rem; color:var(--text-muted); font-weight:700;">LADO DOMINANTE INDIVIDUAL (${escapeHtml(team.tag)} - GERAL)</div>
+              <div style="font-size:0.82rem; font-weight:700; margin-top:2px;">${melhorLadoGeral}</div>
               <div class="ct-tr-bar">
                 <div style="width:${ctPctGeral}%; background:var(--ct-color);"></div>
                 <div style="width:${trPctGeral}%; background:var(--tr-color);"></div>
               </div>
-              <div style="display:flex; justify-content:space-between; font-size:0.75rem;">
+              <div style="display:flex; justify-content:space-between; font-size:0.72rem;">
                 <span style="color:var(--ct-color);">CT: ${ctPctGeral}% (${stats.ctTotal})</span>
                 <span style="color:var(--tr-color);">TR: ${trPctGeral}% (${stats.trTotal})</span>
               </div>
@@ -2084,23 +2526,25 @@
 
             ${mapaCtTrHtml}
 
-            <div style="font-size:0.8rem; font-weight:700; color:var(--text-muted); margin:12px 0 8px;">🗺️ RANKING DE MAPAS (CLIQUE PARA DESTACAR)</div>
-            ${mapsHtml || `<div style="color:var(--text-muted); font-size:0.84rem;">Nenhum mapa jogado neste filtro.</div>`}
+            <div style="font-size:0.75rem; font-weight:700; color:var(--text-muted); margin:6px 0;">🗺️ RANKING DE MAPAS (CLIQUE PARA DESTACAR)</div>
+            <div class="maps-list-compact" style="flex:1; min-height:0;">
+              ${mapsHtml || `<div style="color:var(--text-muted); font-size:0.8rem;">Nenhum mapa jogado neste filtro.</div>`}
+            </div>
           </div>
         `;
       }
 
       const corridaHtml = corridaMvp.map((p, idx) => `
-        <div class="mvp-card ${idx === 0 && p.mvps > 0 ? 'top-1' : ''}" style="margin-bottom:8px;">
-          <div style="display:flex; align-items:center; gap:8px;">
-            <span class="mvp-rank-num">${idx + 1}º</span>
-            ${teamLogoImg(p.team.logo, p.team.nome)}
-            <div>
-              <div>${formatPlayerSpan(p.nick)}</div>
-              <div style="font-size:0.73rem; color:var(--text-muted);">${escapeHtml(p.team.tag)}</div>
+        <div class="mvp-race-item ${idx === 0 && p.mvps > 0 ? 'top-1' : ''}">
+          <div style="display:flex; align-items:center; gap:7px; min-width:0;">
+            <span class="mvp-rank-num" style="min-width:20px; font-size:0.78rem;">${idx + 1}º</span>
+            ${teamLogoImg(p.team.logo, p.team.nome, true)}
+            <div style="white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">
+              <span>${formatPlayerSpan(p.nick)}</span>
+              <span style="font-size:0.7rem; color:var(--text-muted); margin-left:4px;">(${escapeHtml(p.team.tag)})</span>
             </div>
           </div>
-          <span class="mvp-count">${p.mvps}x MVP</span>
+          <span class="mvp-count" style="padding:2px 6px; font-size:0.75rem; white-space:nowrap;">${p.mvps}x MVP</span>
         </div>
       `).join('');
 
@@ -2109,11 +2553,13 @@
           ${renderSidePanel(t1, st1, t2, st2, 'team-1')}
 
           <div class="roster-box" style="border-top: 3px solid var(--accent);">
-            <div style="text-align:center; margin-bottom:12px;">
-              <div style="font-weight:800; color:var(--accent);">⭐ CORRIDA PELO MVP</div>
-              <div style="font-size:0.78rem; color:var(--text-muted);">MVPs de Rodadas dos dois elencos</div>
+            <div style="text-align:center; margin-bottom:8px;">
+              <div style="font-weight:800; color:var(--accent); font-size:0.95rem;">⭐ CORRIDA PELO MVP</div>
+              <div style="font-size:0.74rem; color:var(--text-muted);">MVPs de Rodadas dos dois elencos</div>
             </div>
-            ${corridaHtml || `<div style="color:var(--text-muted); text-align:center;">Sem jogadores nos elencos.</div>`}
+            <div class="mvp-race-list">
+              ${corridaHtml || `<div style="color:var(--text-muted); text-align:center;">Sem jogadores nos elencos.</div>`}
+            </div>
           </div>
 
           ${renderSidePanel(t2, st2, t1, st1, 'team-2')}
@@ -2123,6 +2569,8 @@
 
     // INICIALIZAÇÃO
     document.addEventListener('DOMContentLoaded', () => {
+      restaurarUltimosCamposCompeticao();
+      restaurarTimesSelecionados();
       adicionarLinhaMapa();
       carregarDadosPlanilha();
     });
