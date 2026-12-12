@@ -993,7 +993,7 @@
     const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbw-UM_UJcgFgpnQSm2NztYP7-fe82DXby4EPBsnOMLXR_KU9yKS0VHlF_mYhCENp9s/exec";
 
     const STORAGE_KEY_JANELA = "gc_cs_janela_mais_recente";
-    const STORAGE_KEY_CACHE_DATA = "gc_cs_elencos_cache_v1";
+    const STORAGE_KEY_CACHE_DATA = "gc_cs_elencos_cache_v2";
 
     let state = {
       times: [],
@@ -1045,23 +1045,21 @@
     function norm(str) {
       return String(str || "")
         .normalize("NFD")
-        .replace(/[\u0300-\u036f]/g, "")
+        .replace(/[̀-ͯ]/g, "")
         .trim()
         .toLowerCase();
     }
 
-    // Normaliza valores de Janela (evita problemas com espaços, vírgulas/pontos ou datas convertidas)
     function normJanela(val) {
       if (val === null || val === undefined) return "";
       let s = String(val).trim();
-      // Caso venha uma string ISO de data por engano (ex: 2026-04-01T03:00:00.000Z), converte para YYYY.M
       const isoMatch = s.match(/^(\d{4})-0?(\d{1,2})-\d{2}T/);
       if (isoMatch) {
         s = `${isoMatch[1]}.${Number(isoMatch[2])}`;
       }
       return s
         .normalize("NFD")
-        .replace(/[\u0300-\u036f]/g, "")
+        .replace(/[̀-ͯ]/g, "")
         .replace(",", ".")
         .replace(/\s+/g, " ")
         .trim()
@@ -1088,8 +1086,8 @@
       if (!teamName) return "";
       const t = getTeamByName(teamName);
       if (t && t.logo) return t.logo;
-      if (fallbackLogo) return fallbackLogo;
-      const p = state.jogadores.find((j) => norm(j.timeAtual) === norm(teamName) && j.logoTime);
+      if (fallbackLogo && fallbackLogo !== "#N/A" && fallbackLogo !== "#REF!") return fallbackLogo;
+      const p = state.jogadores.find((j) => norm(j.timeAtual) === norm(teamName) && j.logoTime && j.logoTime !== "#N/A");
       return p ? p.logoTime : "";
     }
 
@@ -1115,19 +1113,16 @@
       return "player-neutral";
     }
 
-    // Verifica se o jogador é novato no time atual com base na janela mais recente
     function isPlayerRookieInCurrentTeam(jogador) {
       const janelaAtual = normJanela(state.janelaMaisRecente);
       const timeAtualNorm = norm(jogador.timeAtual);
       if (!janelaAtual || !timeAtualNorm) return false;
 
-      // Procura as transferências deste jogador (já ordenadas da mais recente para a mais antiga)
       const playerTransfers = state.transferencias.filter(
         (tr) => norm(tr.jogador) === norm(jogador.jogador)
       );
       if (playerTransfers.length === 0) return false;
 
-      // Verifica a transferência mais recente do jogador para o time atual
       const latestTransfer = playerTransfers[0];
       return (
         normJanela(latestTransfer.janela) === janelaAtual &&
@@ -1135,13 +1130,11 @@
       );
     }
 
-    // Verifica se o jogador é o capitão definido na coluna Capitao de cadastro_times
     function isPlayerCaptainOfTeam(jogador, teamObj) {
       if (!teamObj || !teamObj.capitao) return false;
       return norm(teamObj.capitao) === norm(jogador.jogador);
     }
 
-    // Calcula títulos conquistados pelo jogador no time atual
     function getTitlesInCurrentTeam(jogador) {
       const totalTitulos = Number(jogador.titulos) || 0;
       const pastTitles = state.transferencias
@@ -1156,13 +1149,24 @@
     function aplicarDadosNaInterface(data) {
       state.times = data.times || [];
       state.jogadores = data.jogadores || [];
-      // Garante ordem do mais recente (últimas linhas da planilha) para o mais antigo
-      state.transferencias = (data.transferencias || []).slice().reverse().map((tr) => ({
-        ...tr,
-        janela: formatJanelaDisplay(tr.janela)
-      }));
 
-      if (!state.janelaMaisRecente && state.transferencias.length > 0 && state.transferencias[0].janela) {
+      // Filtra apenas transferências reais da planilha (descarta linhas vazias/fantasmas)
+      state.transferencias = (data.transferencias || [])
+        .filter((tr) => tr && String(tr.jogador || "").trim() !== "")
+        .slice()
+        .reverse()
+        .map((tr) => ({
+          ...tr,
+          janela: formatJanelaDisplay(tr.janela)
+        }));
+
+      if (state.transferencias.length === 0) {
+        // Se não há transferências na planilha, limpa janela antiga em cache caso exista
+        if (localStorage.getItem(STORAGE_KEY_JANELA) && !document.getElementById("inputJanelaRecente").value) {
+          state.janelaMaisRecente = "";
+          localStorage.removeItem(STORAGE_KEY_JANELA);
+        }
+      } else if (!state.janelaMaisRecente && state.transferencias[0].janela) {
         state.janelaMaisRecente = state.transferencias[0].janela;
         localStorage.setItem(STORAGE_KEY_JANELA, state.janelaMaisRecente);
       }
@@ -1176,6 +1180,8 @@
 
     function carregarCacheLocal() {
       try {
+        // Limpa chave antiga v1 se existir
+        localStorage.removeItem("gc_cs_elencos_cache_v1");
         const raw = localStorage.getItem(STORAGE_KEY_CACHE_DATA);
         if (!raw) return false;
         const cached = JSON.parse(raw);
@@ -1200,7 +1206,9 @@
       }
 
       try {
-        const response = await fetch(APPS_SCRIPT_URL + "?action=getElencosData", {
+        // Adiciona timestamp (_t) para evitar cache antigo do navegador/CDN na resposta GET
+        const url = APPS_SCRIPT_URL + "?action=getElencosData&_t=" + Date.now();
+        const response = await fetch(url, {
           method: "GET"
         });
         const data = await response.json();
@@ -1244,7 +1252,7 @@
       showStatus(val ? `Janela mais recente definida como "${val}".` : "Marcação de janela mais recente limpa.", "success");
     });
 
-    document.getElementById("btnRecarregarDados").addEventListener("click", carregarDados);
+    document.getElementById("btnRecarregarDados").addEventListener("click", () => carregarDados(false));
 
     // =========================================================================
     // POPULAR FILTROS E SELETORES
@@ -1310,7 +1318,6 @@
     const capAtualInfo = document.getElementById("capAtualInfo");
 
     function abrirModalCapitao() {
-      // Lista apenas times que possuem jogadores no elenco atual (ou todos cadastrados)
       const timesComElenco = [...state.times]
         .filter((t) => state.jogadores.some((j) => norm(j.timeAtual) === norm(t.time)))
         .sort((a, b) => a.time.localeCompare(b.time));
@@ -1415,7 +1422,7 @@
     });
 
     // =========================================================================
-    // RENDERIZAÇÃO ABA 1: COMPOSIÇÕES
+    // RENDERIZAÇÃO ABA 1: COMPOSIÇÕES (INCLUI SEM TIME / F/A SE HOUVER)
     // =========================================================================
     function renderComposicoes() {
       const grid = document.getElementById("teamsGrid");
@@ -1424,10 +1431,14 @@
       const filterReg = norm(document.getElementById("filterRegiao").value);
 
       const rostersMap = new Map();
+      const freeAgents = [];
 
       state.jogadores.forEach((jog) => {
         const teamName = (jog.timeAtual || "").trim();
-        if (!teamName) return;
+        if (!teamName) {
+          freeAgents.push(jog);
+          return;
+        }
 
         const key = norm(teamName);
         if (!rostersMap.has(key)) {
@@ -1438,15 +1449,29 @@
             regiao: teamInfo ? teamInfo.regiao : "",
             logo: jog.logoTime || (teamInfo ? teamInfo.logo : ""),
             capitao: teamInfo ? teamInfo.capitao : "",
+            isFreeAgentGroup: false,
             jogadores: []
           });
         }
         const entry = rostersMap.get(key);
-        if (!entry.logo && jog.logoTime) entry.logo = jog.logoTime;
+        if (!entry.logo && jog.logoTime && jog.logoTime !== "#N/A") entry.logo = jog.logoTime;
         entry.jogadores.push(jog);
       });
 
       let teamsList = Array.from(rostersMap.values()).sort((a, b) => a.time.localeCompare(b.time));
+
+      // Adiciona o card "Sem Time (F/A)" caso existam jogadores cadastrados sem time atual
+      if (freeAgents.length > 0) {
+        teamsList.push({
+          time: "Sem Time (F/A)",
+          tag: "F/A",
+          regiao: "",
+          logo: "",
+          capitao: "",
+          isFreeAgentGroup: true,
+          jogadores: freeAgents
+        });
+      }
 
       teamsList = teamsList.filter((team) => {
         if (filterReg && norm(team.regiao) !== filterReg) return false;
@@ -1471,7 +1496,6 @@
       }
 
       grid.innerHTML = teamsList.map((team) => {
-        // Ordena colocando o capitão primeiro (se houver), mantendo ordem alfabética nos demais
         const sortedPlayers = [...team.jogadores].sort((a, b) => {
           const aCap = isPlayerCaptainOfTeam(a, team) ? 0 : 1;
           const bCap = isPlayerCaptainOfTeam(b, team) ? 0 : 1;
@@ -1481,8 +1505,8 @@
 
         const playersRows = sortedPlayers.map((j) => {
           const genderClass = getPlayerNameClass(j.genero);
-          const rookie = isPlayerRookieInCurrentTeam(j);
-          const isCap = isPlayerCaptainOfTeam(j, team);
+          const rookie = !team.isFreeAgentGroup && isPlayerRookieInCurrentTeam(j);
+          const isCap = !team.isFreeAgentGroup && isPlayerCaptainOfTeam(j, team);
           const titulos = Number(j.titulos) || 0;
           const mvps = Number(j.mvps) || 0;
 
@@ -1607,7 +1631,7 @@
             <td style="text-align:center;" class="stat-titles">${Number(j.titulos) || 0}</td>
             <td style="text-align:center;" class="stat-mvps">${Number(j.mvps) || 0}</td>
             <td style="text-align:right;">
-              <button type="button" class="btn-secondary" style="padding:6px 12px; font-size:0.82rem;" onclick="selecionarJogadorParaTransferir('${escapeHtml(j.jogador).replace(/'/g, "\\'")}')">
+              <button type="button" class="btn-secondary" style="padding:6px 12px; font-size:0.82rem;" onclick="selecionarJogadorParaTransferir('${escapeHtml(j.jogador).replace(/'/g, "\'")}')">
                 Transferir
               </button>
             </td>
@@ -1734,6 +1758,7 @@
       const search = norm(document.getElementById("searchHistorico").value);
 
       const list = state.transferencias.filter((tr) => {
+        if (!tr || !String(tr.jogador || "").trim()) return false;
         if (!search) return true;
         return (
           norm(tr.jogador).includes(search) ||
