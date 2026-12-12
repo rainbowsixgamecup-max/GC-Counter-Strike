@@ -1954,7 +1954,7 @@
         const candidates = [team.nome, team.tag].filter(Boolean);
         let earliestIdx = Infinity;
         candidates.forEach(cand => {
-          const esc = cand.replace(/[.*+?^${}()|[\]\]/g, '\$&');
+          const esc = cand.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
           const regex = new RegExp(`(^|[^a-zA-Z0-9À-ÿ])${esc}([^a-zA-Z0-9À-ÿ]|$)`, 'i');
           const m = regex.exec(texto);
           if (m && m.index < earliestIdx) {
