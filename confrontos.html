@@ -345,9 +345,9 @@
       background: rgba(46, 160, 67, 0.14);
       border: 1px solid rgba(46, 160, 67, 0.4);
       color: #3fb950;
-      padding: 2px 9px;
+      padding: 2px 8px;
       border-radius: 4px;
-      font-size: 0.72rem;
+      font-size: 0.7rem;
       font-weight: 800;
       display: inline-block;
     }
@@ -818,11 +818,12 @@
 
     .roster-clean-table th {
       color: var(--text-muted);
-      font-size: 0.66rem;
+      font-size: 0.63rem;
       font-weight: 700;
       text-transform: uppercase;
-      padding: 0 8px 4px;
-      letter-spacing: 0.4px;
+      padding: 0 6px 4px;
+      letter-spacing: 0.3px;
+      white-space: nowrap;
     }
 
     .roster-clean-table tbody tr {
@@ -835,8 +836,8 @@
     }
 
     .roster-clean-table td {
-      padding: 8px 8px;
-      font-size: 0.85rem;
+      padding: 7px 6px;
+      font-size: 0.83rem;
       border-top: 1px solid var(--border-subtle);
       border-bottom: 1px solid var(--border-subtle);
     }
@@ -845,12 +846,14 @@
       border-left: 1px solid var(--border-subtle);
       border-top-left-radius: 7px;
       border-bottom-left-radius: 7px;
+      padding-left: 9px;
     }
 
     .roster-clean-table td:last-child {
       border-right: 1px solid var(--border-subtle);
       border-top-right-radius: 7px;
       border-bottom-right-radius: 7px;
+      padding-right: 9px;
     }
 
     .roster-stat-pill {
@@ -858,7 +861,7 @@
       min-width: 26px;
       padding: 2px 7px;
       border-radius: 5px;
-      font-size: 0.78rem;
+      font-size: 0.76rem;
       font-weight: 800;
     }
 
@@ -872,6 +875,12 @@
       background: rgba(163, 113, 247, 0.14);
       color: #c49bff;
       border: 1px solid rgba(163, 113, 247, 0.3);
+    }
+
+    .roster-stat-pill.destaque {
+      background: rgba(78, 161, 255, 0.14);
+      color: var(--male-color);
+      border: 1px solid rgba(78, 161, 255, 0.32);
     }
 
     .h2h-right-card {
@@ -1621,8 +1630,18 @@
     }
 
     // =========================================================================
-    // NORMALIZAÇÃO DE COLUNAS DA PLANILHA
+    // NORMALIZAÇÃO DE COLUNAS E IMAGENS DA PLANILHA
     // =========================================================================
+    function normalizeImageUrl(url) {
+      const clean = String(url || '').trim();
+      if (!clean) return '';
+      const driveMatch = clean.match(/drive\.google\.com\/(?:file\/d\/|open\?id=|uc\?(?:export=view&)?id=)([a-zA-Z0-9_-]+)/i);
+      if (driveMatch && driveMatch[1]) {
+        return `https://drive.google.com/thumbnail?id=${driveMatch[1]}&sz=w200`;
+      }
+      return clean;
+    }
+
     function getField(obj, candidates, fallback = '') {
       if (!obj) return fallback;
       const keys = Object.keys(obj);
@@ -1638,7 +1657,7 @@
         nome: String(getField(raw, ['NOME', 'NOME DO TIME', 'TIME', 'EQUIPE'], '')).trim(),
         tag: String(getField(raw, ['TAG', 'SIGLA'], '')).trim(),
         regiao: String(getField(raw, ['REGIAO', 'REGIÃO'], '')).trim(),
-        logo: String(getField(raw, ['LOGO', 'LOGO TIME', 'LOGO_TIME', 'URL LOGO', 'IMAGEM', 'ESCUDO', 'URL'], '')).trim(),
+        logo: normalizeImageUrl(getField(raw, ['LOGO', 'LOGO TIME', 'LOGO_TIME', 'URL LOGO', 'IMAGEM', 'ESCUDO', 'URL'], '')),
         titulos: Number(getField(raw, ['TITULOS', 'TÍTULOS'], 0)) || 0
       };
     }
@@ -1652,7 +1671,7 @@
       return {
         nick: String(getField(raw, ['NICK', 'JOGADOR', 'NOME'], '')).trim(),
         timeAtual: String(getField(raw, ['TIME ATUAL', 'TIME', 'EQUIPE'], '')).trim(),
-        logoTime: String(getField(raw, ['LOGO TIME', 'LOGO_TIME', 'LOGO'], '')).trim(),
+        logoTime: normalizeImageUrl(getField(raw, ['LOGO TIME', 'LOGO_TIME', 'LOGO'], '')),
         naturalidade: String(getField(raw, ['NATURALIDADE', 'PAIS', 'PAÍS', 'NACIONALIDADE'], '')).trim(),
         isFemale,
         isCapitao: capRaw === 'SIM' || capRaw === 'CAPITAO' || capRaw === 'CAPITÃO' || capRaw === 'C',
@@ -1691,17 +1710,17 @@
         rodada: Number(getField(raw, ['RODADA'], 1)) || 1,
         time1: String(getField(raw, ['TIME_1'], '')).trim(),
         tag1: String(getField(raw, ['TAG_1'], '')).trim(),
-        logo1: String(getField(raw, ['LOGO_1', 'LOGO 1', 'LOGO1'], '')).trim(),
+        logo1: normalizeImageUrl(getField(raw, ['LOGO_1', 'LOGO 1', 'LOGO1'], '')),
         placar1: Number(getField(raw, ['PLACAR_1'], 0)) || 0,
         placar2: Number(getField(raw, ['PLACAR_2'], 0)) || 0,
         time2: String(getField(raw, ['TIME_2'], '')).trim(),
         tag2: String(getField(raw, ['TAG_2'], '')).trim(),
-        logo2: String(getField(raw, ['LOGO_2', 'LOGO 2', 'LOGO2'], '')).trim(),
+        logo2: normalizeImageUrl(getField(raw, ['LOGO_2', 'LOGO 2', 'LOGO2'], '')),
         vencedor: String(getField(raw, ['VENCEDOR'], '')).trim(),
         resumoTexto: String(getField(raw, ['RESUMO_TEXTO'], '')).trim(),
         mvp: String(getField(raw, ['MVP_RODADA'], '')).trim(),
         timeMvp: String(getField(raw, ['TIME_MVP'], '')).trim(),
-        logoTimeMvp: String(getField(raw, ['LOGO_TIME_MVP', 'LOGO TIME MVP', 'LOGO MVP', 'LOGO_MVP'], '')).trim(),
+        logoTimeMvp: normalizeImageUrl(getField(raw, ['LOGO_TIME_MVP', 'LOGO TIME MVP', 'LOGO MVP', 'LOGO_MVP'], '')),
         regiaoCompeticao: String(getField(raw, ['REGIAO_COMPETICAO'], '')).trim(),
         mapas
       };
@@ -1748,12 +1767,13 @@
 
     function teamLogoImg(logoUrl, alt = '', small = false, showFallback = false) {
       const cls = small ? 'team-logo-sm' : 'team-logo';
-      if (!logoUrl) {
+      const normalizedUrl = normalizeImageUrl(logoUrl);
+      if (!normalizedUrl) {
         if (!showFallback) return '';
         const initials = (alt || '?').trim().slice(0, 3).toUpperCase();
         return `<span class="team-logo-fallback ${small ? 'sm' : ''}">${escapeHtml(initials)}</span>`;
       }
-      return `<img src="${escapeHtml(logoUrl)}" alt="${escapeHtml(alt)}" class="${cls}" onerror="this.style.display='none'">`;
+      return `<img src="${escapeHtml(normalizedUrl)}" alt="${escapeHtml(alt)}" class="${cls}" onerror="this.style.display='none'">`;
     }
 
     // =========================================================================
@@ -1934,7 +1954,7 @@
         const candidates = [team.nome, team.tag].filter(Boolean);
         let earliestIdx = Infinity;
         candidates.forEach(cand => {
-          const esc = cand.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+          const esc = cand.replace(/[.*+?^${}()|[\]\]/g, '\$&');
           const regex = new RegExp(`(^|[^a-zA-Z0-9À-ÿ])${esc}([^a-zA-Z0-9À-ÿ]|$)`, 'i');
           const m = regex.exec(texto);
           if (m && m.index < earliestIdx) {
@@ -1957,7 +1977,7 @@
       const t1 = encontrados[0].team;
       const t2 = encontrados[1].team;
 
-      const perdeuRegex = /\b(perdeu|derrotado)\b/i;
+      const perdeuRegex = /(perdeu|derrotado)/i;
       let placar1 = p1;
       let placar2 = p2;
       if (perdeuRegex.test(textoLower) && p1 > p2) {
@@ -2398,7 +2418,6 @@
         const mvpTeamName = c.timeMvp || mvpObj?.timeAtual || '';
         const mvpTeamObj = getTeamByNameOrTag(mvpTeamName);
         const logoMvp = c.logoTimeMvp || mvpTeamObj?.logo || mvpObj?.logoTime || '';
-        const mvpStars = mvpObj ? mvpObj.mvpsCamp : 0;
 
         const tituloComp = [c.competicao, c.temporada, c.fase].filter(Boolean).join(' - ');
 
@@ -2449,7 +2468,6 @@
                     ${teamLogoImg(logoMvp, mvpTeamObj?.tag || mvpTeamName, true, Boolean(mvpTeamName))}
                     <span style="color:var(--accent); font-size:0.75rem;">★</span>
                     ${formatPlayerSpan(c.mvp)}
-                    ${mvpStars > 0 ? `<span class="badge-stars">★${mvpStars}</span>` : ''}
                   </div>`
                 : `<span style="color:var(--text-muted);">-</span>`}
             </td>
@@ -2682,7 +2700,6 @@
                   ${p.isNovato ? `<span class="rookie-dot" title="Novato"></span>` : ''}
                   ${formatPlayerSpan(p.nick)}
                   ${p.isCapitao ? `<span class="captain-badge">C</span>` : ''}
-                  ${p.mvpsCamp > 0 ? `<span class="badge-stars">★${p.mvpsCamp}</span>` : ''}
                 </div>
               </td>
               <td style="text-align:center;">
@@ -2692,7 +2709,10 @@
                 <span class="roster-stat-pill titles">${p.titulos}</span>
               </td>
               <td style="text-align:center;">
-                <span class="roster-stat-pill mvps">${mvpRod}</span>
+                <span class="roster-stat-pill mvps">${p.mvpsCamp}</span>
+              </td>
+              <td style="text-align:center;">
+                <span class="roster-stat-pill destaque">${mvpRod}</span>
               </td>
             </tr>
           `;
@@ -2733,10 +2753,11 @@
                   <th style="text-align:center;">NATURALIDADE</th>
                   <th style="text-align:center;">TÍTULOS</th>
                   <th style="text-align:center;">MVPS</th>
+                  <th style="text-align:center;">MVP DESTAQUE</th>
                 </tr>
               </thead>
               <tbody>
-                ${rowsHtml || `<tr><td colspan="4" style="text-align:center; color:var(--text-muted); padding:14px;">Sem jogadores cadastrados</td></tr>`}
+                ${rowsHtml || `<tr><td colspan="5" style="text-align:center; color:var(--text-muted); padding:14px;">Sem jogadores cadastrados</td></tr>`}
               </tbody>
             </table>
           </div>
@@ -2849,7 +2870,7 @@
                   <div style="display:flex; align-items:center; gap:6px;">
                     ${jogadorOuro ? teamLogoImg(jogadorOuro.team.logo, '', true) : ''}
                     <span style="color:var(--accent);">JOGADOR DE OURO:</span>
-                    ${jogadorOuro ? `${formatPlayerSpan(jogadorOuro.nick)} <span class="badge-stars">★${jogadorOuro.mvpsCamp}</span>` : `<span style="color:var(--text-muted);">-</span>`}
+                    ${jogadorOuro ? `${formatPlayerSpan(jogadorOuro.nick)}` : `<span style="color:var(--text-muted);">-</span>`}
                   </div>
                   <span class="badge-stars">${jogadorOuro ? jogadorOuro.mvpRod + 'x' : '0x'}</span>
                 </div>
@@ -2859,14 +2880,14 @@
                     <div style="font-size:0.62rem; color:var(--text-muted); font-weight:700;">ESTRELA (${escapeHtml(t1.tag)})</div>
                     <div style="display:flex; align-items:center; gap:5px; margin-top:2px; font-size:0.78rem;">
                       ${teamLogoImg(t1.logo, '', true)}
-                      ${estrela1 ? `${formatPlayerSpan(estrela1.nick)} <span class="badge-stars">★${estrela1.mvpsCamp}</span>` : '-'}
+                      ${estrela1 ? `${formatPlayerSpan(estrela1.nick)}` : '-'}
                     </div>
                   </div>
                   <div class="star-mini-card">
                     <div style="font-size:0.62rem; color:var(--text-muted); font-weight:700;">ESTRELA (${escapeHtml(t2.tag)})</div>
                     <div style="display:flex; align-items:center; gap:5px; margin-top:2px; font-size:0.78rem;">
                       ${teamLogoImg(t2.logo, '', true)}
-                      ${estrela2 ? `${formatPlayerSpan(estrela2.nick)} <span class="badge-stars">★${estrela2.mvpsCamp}</span>` : '-'}
+                      ${estrela2 ? `${formatPlayerSpan(estrela2.nick)}` : '-'}
                     </div>
                   </div>
                 </div>
