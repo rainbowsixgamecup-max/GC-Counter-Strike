@@ -1,0 +1,2129 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Confrontos - Game Cup Counter Strike</title>
+  <style>
+    :root {
+      --bg-primary: #0d1117;
+      --bg-secondary: #161b22;
+      --bg-card: #1c222b;
+      --bg-input: #10151c;
+      --border-color: #30363d;
+      --accent: #de9b35;
+      --accent-hover: #f0ad4e;
+      --text-main: #f0f6fc;
+      --text-muted: #8b949e;
+      --male-color: #58a6ff;
+      --female-color: #ff7eb6;
+      --win-color: #2ea043;
+      --loss-color: #f85149;
+      --draw-color: #d29922;
+      --ct-color: #4ea1ff;
+      --tr-color: #e39b38;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg-primary);
+      color: var(--text-main);
+      min-height: 100vh;
+      padding-bottom: 48px;
+    }
+
+    /* TOPBAR E NAVEGAÇÃO DE ABAS */
+    .topbar {
+      background-color: var(--bg-secondary);
+      border-bottom: 1px solid var(--border-color);
+      padding: 14px 24px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand-area {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .back-btn {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      color: var(--text-main);
+      padding: 7px 14px;
+      border-radius: 8px;
+      text-decoration: none;
+      font-size: 0.85rem;
+      font-weight: 600;
+      transition: 0.2s;
+    }
+
+    .back-btn:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .page-title {
+      font-size: 1.2rem;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+    }
+
+    .page-title span {
+      color: var(--accent);
+    }
+
+    .tabs-nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .tab-btn {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      color: var(--text-muted);
+      padding: 9px 15px;
+      border-radius: 8px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .tab-btn:hover {
+      color: var(--text-main);
+      border-color: #484f58;
+    }
+
+    .tab-btn.active {
+      background: rgba(222, 155, 53, 0.16);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .container {
+      max-width: 1460px;
+      margin: 24px auto 0;
+      padding: 0 20px;
+    }
+
+    .tab-panel {
+      display: none;
+    }
+
+    .tab-panel.active {
+      display: block;
+    }
+
+    /* CARDS E FORMULÁRIOS */
+    .panel-card {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 22px;
+      margin-bottom: 20px;
+    }
+
+    .panel-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 18px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .panel-header h2 {
+      font-size: 1.15rem;
+      font-weight: 700;
+    }
+
+    .panel-subtitle {
+      font-size: 0.84rem;
+      color: var(--text-muted);
+    }
+
+    .grid-form {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 14px;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .form-group label {
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      letter-spacing: 0.4px;
+    }
+
+    input, select {
+      background: var(--bg-input);
+      border: 1px solid var(--border-color);
+      color: var(--text-main);
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      outline: none;
+      width: 100%;
+    }
+
+    input:focus, select:focus {
+      border-color: var(--accent);
+    }
+
+    .btn {
+      padding: 9px 15px;
+      border-radius: 8px;
+      border: 1px solid var(--border-color);
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: 0.2s;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #0d1117;
+      border-color: var(--accent);
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-hover);
+    }
+
+    .btn-success {
+      background: var(--win-color);
+      color: #fff;
+      border-color: var(--win-color);
+    }
+
+    .btn-success:hover {
+      filter: brightness(1.1);
+    }
+
+    .btn-purple {
+      background: rgba(163, 113, 247, 0.18);
+      border-color: #a371f7;
+      color: #d2a8ff;
+    }
+
+    .btn-purple:hover {
+      background: rgba(163, 113, 247, 0.3);
+    }
+
+    .btn-secondary {
+      background: var(--bg-card);
+      color: var(--text-main);
+    }
+
+    .btn-secondary:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .btn-danger {
+      background: rgba(248, 81, 73, 0.15);
+      border-color: var(--loss-color);
+      color: var(--loss-color);
+    }
+
+    .btn-danger:hover {
+      background: rgba(248, 81, 73, 0.3);
+    }
+
+    /* PREVIEW DO RESULTADO RECONHECIDO */
+    .parsed-preview {
+      margin-top: 10px;
+      padding: 10px 14px;
+      border-radius: 8px;
+      background: var(--bg-card);
+      border: 1px dashed var(--border-color);
+      font-size: 0.88rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .team-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 700;
+    }
+
+    .team-logo {
+      width: 24px;
+      height: 24px;
+      object-fit: contain;
+      border-radius: 4px;
+      background: rgba(255,255,255,0.04);
+    }
+
+    .team-logo-lg {
+      width: 44px;
+      height: 44px;
+      object-fit: contain;
+      border-radius: 8px;
+      background: rgba(255,255,255,0.04);
+      padding: 2px;
+    }
+
+    /* LINHAS DE MAPAS NO REGISTRO */
+    .map-row {
+      display: grid;
+      grid-template-columns: 2fr auto 1.6fr auto 1.2fr 1.2fr auto auto;
+      gap: 8px;
+      align-items: center;
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      padding: 10px;
+      border-radius: 10px;
+      margin-bottom: 10px;
+    }
+
+    @media (max-width: 1100px) {
+      .map-row {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    /* CORES DE JOGADORES (AZUL MASCULINO / ROSA FEMININO) */
+    .player-male {
+      color: var(--male-color) !important;
+      font-weight: 700;
+    }
+
+    .player-female {
+      color: var(--female-color) !important;
+      font-weight: 700;
+    }
+
+    /* BARRA DE FILTROS COMPARTILHADA */
+    .filters-bar {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    /* HISTÓRICO DE CONFRONTOS */
+    .history-table-wrap {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    th, td {
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border-color);
+      text-align: left;
+      font-size: 0.88rem;
+      vertical-align: middle;
+    }
+
+    th {
+      color: var(--text-muted);
+      font-size: 0.76rem;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      background: var(--bg-card);
+    }
+
+    tr:hover td {
+      background: rgba(255, 255, 255, 0.02);
+    }
+
+    .score-box {
+      font-weight: 800;
+      font-size: 1rem;
+      color: var(--accent);
+      background: var(--bg-card);
+      padding: 5px 10px;
+      border-radius: 6px;
+      border: 1px solid var(--border-color);
+      display: inline-block;
+      white-space: nowrap;
+    }
+
+    .map-chip {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      background: var(--bg-input);
+      border: 1px solid var(--border-color);
+      padding: 4px 8px;
+      border-radius: 6px;
+      font-size: 0.78rem;
+      margin-bottom: 4px;
+    }
+
+    .map-chip strong {
+      color: var(--accent);
+    }
+
+    .side-badge {
+      font-size: 0.7rem;
+      padding: 1px 5px;
+      border-radius: 4px;
+      margin-left: 4px;
+      font-weight: 700;
+    }
+
+    .side-ct {
+      background: rgba(78, 161, 255, 0.16);
+      color: var(--ct-color);
+      border: 1px solid rgba(78, 161, 255, 0.4);
+    }
+
+    .side-tr {
+      background: rgba(227, 155, 56, 0.16);
+      color: var(--tr-color);
+      border: 1px solid rgba(227, 155, 56, 0.4);
+    }
+
+    /* RANKING MVPS */
+    .mvp-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+      gap: 12px;
+    }
+
+    .mvp-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .mvp-card.top-1 {
+      border-color: var(--accent);
+      background: rgba(222, 155, 53, 0.08);
+    }
+
+    .mvp-rank-num {
+      font-weight: 800;
+      color: var(--text-muted);
+      font-size: 0.85rem;
+      min-width: 24px;
+    }
+
+    .mvp-count {
+      font-weight: 800;
+      color: var(--accent);
+      background: rgba(222, 155, 53, 0.14);
+      padding: 4px 8px;
+      border-radius: 6px;
+      font-size: 0.85rem;
+    }
+
+    /* ESTATÍSTICAS DE CONFRONTOS (H2H + COMPOSIÇÕES) */
+    .h2h-layout {
+      display: grid;
+      grid-template-columns: 1.55fr 1fr;
+      gap: 20px;
+    }
+
+    @media (max-width: 1120px) {
+      .h2h-layout {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .rosters-pair {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+
+    @media (max-width: 760px) {
+      .rosters-pair {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .roster-box {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 16px;
+    }
+
+    .roster-box.team-1 {
+      border-top: 3px solid var(--male-color);
+    }
+
+    .roster-box.team-2 {
+      border-top: 3px solid var(--loss-color);
+    }
+
+    .badge-tag {
+      background: var(--bg-input);
+      border: 1px solid var(--border-color);
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-size: 0.76rem;
+      font-weight: 700;
+    }
+
+    .rookie-dot {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--accent);
+      margin-right: 5px;
+      title: "Novato";
+    }
+
+    .captain-badge {
+      background: rgba(222, 155, 53, 0.2);
+      color: var(--accent);
+      border: 1px solid var(--accent);
+      font-size: 0.68rem;
+      padding: 1px 5px;
+      border-radius: 4px;
+      margin-left: 5px;
+      font-weight: 800;
+    }
+
+    .h2h-score-boxes {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin: 14px 0;
+    }
+
+    .stat-mini-box {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      padding: 12px;
+      text-align: center;
+    }
+
+    .stat-mini-box .num {
+      font-size: 1.5rem;
+      font-weight: 800;
+      margin-top: 4px;
+    }
+
+    /* ESTATÍSTICAS DE TIMES (DIVIDIDA NO MEIO + CORRIDA MVP NO CENTRO) */
+    .teams-split-layout {
+      display: grid;
+      grid-template-columns: 1.25fr 0.9fr 1.25fr;
+      gap: 16px;
+      align-items: start;
+    }
+
+    @media (max-width: 1180px) {
+      .teams-split-layout {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .map-rank-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 12px;
+      background: var(--bg-input);
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      margin-bottom: 8px;
+      cursor: pointer;
+      transition: 0.18s;
+    }
+
+    .map-rank-item:hover {
+      border-color: #58a6ff;
+    }
+
+    .map-rank-item.highlighted {
+      border-color: var(--accent);
+      background: rgba(222, 155, 53, 0.14);
+      box-shadow: 0 0 0 1px var(--accent);
+    }
+
+    .ct-tr-box {
+      background: var(--bg-input);
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      padding: 12px;
+      margin: 12px 0;
+    }
+
+    .ct-tr-bar {
+      height: 10px;
+      border-radius: 6px;
+      background: var(--bg-card);
+      overflow: hidden;
+      display: flex;
+      margin: 8px 0;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 22px;
+      right: 22px;
+      background: var(--bg-card);
+      border: 1px solid var(--accent);
+      color: var(--text-main);
+      padding: 12px 18px;
+      border-radius: 10px;
+      font-weight: 600;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.5);
+      z-index: 999;
+      display: none;
+    }
+  </style>
+</head>
+<body>
+
+  <header class="topbar">
+    <div class="brand-area">
+      <a href="index.html" class="back-btn">← Painel Principal</a>
+      <div class="page-title">Game Cup - <span>Confrontos</span></div>
+    </div>
+
+    <nav class="tabs-nav">
+      <button class="tab-btn active" data-tab="tab-registrar">Registrar Confronto</button>
+      <button class="tab-btn" data-tab="tab-historico">Histórico de Confrontos</button>
+      <button class="tab-btn" data-tab="tab-mvps">Estatísticas de MVPs</button>
+      <button class="tab-btn" data-tab="tab-h2h">Estatísticas de Confrontos</button>
+      <button class="tab-btn" data-tab="tab-times">Estatísticas de Times</button>
+    </nav>
+  </header>
+
+  <div class="container">
+
+    <!-- DATALISTS GLOBAIS -->
+    <datalist id="dl-competicoes"></datalist>
+    <datalist id="dl-temporadas"></datalist>
+    <datalist id="dl-fases"></datalist>
+    <datalist id="dl-times"></datalist>
+    <datalist id="dl-mapas-cs">
+      <option value="Mirage">
+      <option value="Inferno">
+      <option value="Nuke">
+      <option value="Ancient">
+      <option value="Anubis">
+      <option value="Dust2">
+      <option value="Vertigo">
+      <option value="Train">
+      <option value="Overpass">
+      <option value="Cache">
+      <option value="Cobblestone">
+    </datalist>
+
+    <!-- =========================================================
+         ABA 1: REGISTRAR CONFRONTO
+         ========================================================= -->
+    <section id="tab-registrar" class="tab-panel active">
+      <div class="panel-card">
+        <div class="panel-header">
+          <div>
+            <h2>Registrar Novo Confronto</h2>
+            <div class="panel-subtitle">Preencha os dados da partida. O sistema identifica automaticamente nomes, tags e placares.</div>
+          </div>
+          <button type="button" class="btn btn-secondary" onclick="carregarDadosPlanilha()">↻ Atualizar Dados da Planilha</button>
+        </div>
+
+        <div class="grid-form">
+          <div class="form-group">
+            <label>Competição</label>
+            <input type="text" id="reg-comp" list="dl-competicoes" placeholder="Ex: Major Copenhagen" />
+          </div>
+
+          <div class="form-group">
+            <label>Temporada da Competição</label>
+            <input type="text" id="reg-temp" list="dl-temporadas" placeholder="Ex: 2026 / Split 1" />
+          </div>
+
+          <div class="form-group">
+            <label>Fase da Competição</label>
+            <input type="text" id="reg-fase" list="dl-fases" placeholder="Ex: Fase de Grupos / Playoffs" />
+          </div>
+
+          <div class="form-group">
+            <label>Rodada (Ordem)</label>
+            <input type="number" id="reg-rodada" min="1" value="1" />
+          </div>
+        </div>
+
+        <div class="grid-form" style="margin-top: 14px; grid-template-columns: 2fr 1.5fr;">
+          <div class="form-group">
+            <label>Resultado (Nome ou Tag dos Times + Placar)</label>
+            <input type="text" id="reg-resultado" placeholder="Ex: FURIA venceu MIBR por 2x0 | ou FUR 2 a 1 MIBR | ou Loud 1 - 1 Pain" oninput="analisarTextoResultado()" />
+          </div>
+
+          <div class="form-group">
+            <label>Jogador MVP da Rodada</label>
+            <div style="display: flex; gap: 6px;">
+              <select id="reg-mvp">
+                <option value="">Selecione ou sorteie o MVP...</option>
+              </select>
+              <button type="button" class="btn btn-success" title="Sortear MVP do time vencedor" onclick="sortearMvp('vencedor')">🏆 Vencedor</button>
+              <button type="button" class="btn btn-purple" title="Sortear MVP entre os dois times" onclick="sortearMvp('aleatorio')">🎲 Aleatório</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- PREVIEW DO PARSER -->
+        <div id="resultado-preview" class="parsed-preview">
+          <span style="color: var(--text-muted);">Digite o resultado acima (ex: <strong>FURIA venceu MIBR por 2x0</strong> ou <strong>FUR 2 - 1 MIB</strong>) para identificar os times e carregar as composições.</span>
+        </div>
+
+        <!-- DETALHAMENTO DE MAPAS -->
+        <div style="margin-top: 22px; padding-top: 16px; border-top: 1px solid var(--border-color);">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; flex-wrap: wrap; gap: 10px;">
+            <div>
+              <strong style="font-size: 0.96rem;">🗺️ Mapas / Locais Jogados</strong>
+              <div class="panel-subtitle">Adicione os mapas do confronto, o vencedor de cada mapa e qual equipe foi melhor de CT e TR.</div>
+            </div>
+            <button type="button" class="btn btn-secondary" onclick="adicionarLinhaMapa()">+ Adicionar Mapa</button>
+          </div>
+
+          <div id="mapas-container"></div>
+        </div>
+
+        <div style="margin-top: 20px; display: flex; justify-content: flex-end; gap: 10px;">
+          <button type="button" class="btn btn-secondary" onclick="limparFormularioRegistro()">Limpar Campos</button>
+          <button type="button" class="btn btn-success" id="btn-salvar-confronto" onclick="salvarConfronto()">💾 Salvar Confronto</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         ABA 2: HISTÓRICO DE CONFRONTOS
+         ========================================================= -->
+    <section id="tab-historico" class="tab-panel">
+      <div class="panel-card">
+        <div class="panel-header">
+          <div>
+            <h2>Histórico de Confrontos</h2>
+            <div class="panel-subtitle">Organizado por Competição, Temporada, Fase e Rodada.</div>
+          </div>
+          <span id="hist-count" class="badge-tag">0 confrontos</span>
+        </div>
+
+        <div class="filters-bar">
+          <input type="text" id="hist-search" placeholder="Pesquisar por Nome ou Tag do Time..." oninput="renderizarHistorico()" />
+          <select id="hist-filter-comp" onchange="atualizarFiltrosDependentes('hist'); renderizarHistorico();">
+            <option value="">Todas as Competições</option>
+          </select>
+          <select id="hist-filter-temp" onchange="atualizarFiltrosDependentes('hist'); renderizarHistorico();">
+            <option value="">Todas as Temporadas</option>
+          </select>
+          <select id="hist-filter-fase" onchange="renderizarHistorico()">
+            <option value="">Todas as Fases</option>
+          </select>
+        </div>
+
+        <div class="history-table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Competição / Temporada / Fase</th>
+                <th>Rodada</th>
+                <th>Time 1</th>
+                <th style="text-align:center;">Placar</th>
+                <th>Time 2</th>
+                <th>Mapas Jogados (Vencedor / CT / TR)</th>
+                <th>MVP da Rodada</th>
+                <th style="text-align:center;">Ações</th>
+              </tr>
+            </thead>
+            <tbody id="hist-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         ABA 3: ESTATÍSTICAS DE MVPS
+         ========================================================= -->
+    <section id="tab-mvps" class="tab-panel">
+      <div class="panel-card">
+        <div class="panel-header">
+          <div>
+            <h2>Ranking de MVPs de Rodada</h2>
+            <div class="panel-subtitle">Jogadores com mais prêmios de MVP de Rodada, exibindo o time atual.</div>
+          </div>
+          <span id="mvp-total-badge" class="badge-tag">0 jogadores</span>
+        </div>
+
+        <div class="filters-bar">
+          <input type="text" id="mvp-search" placeholder="Pesquisar Jogador, Nome ou Tag do Time Atual..." oninput="renderizarRankingMvps()" />
+          <select id="mvp-filter-comp" onchange="atualizarFiltrosDependentes('mvp'); renderizarRankingMvps();">
+            <option value="">Todas as Competições</option>
+          </select>
+          <select id="mvp-filter-temp" onchange="atualizarFiltrosDependentes('mvp'); renderizarRankingMvps();">
+            <option value="">Todas as Temporadas</option>
+          </select>
+          <select id="mvp-filter-fase" onchange="renderizarRankingMvps()">
+            <option value="">Todas as Fases</option>
+          </select>
+          <select id="mvp-filter-nat" onchange="renderizarRankingMvps()">
+            <option value="">Todas as Naturalidades</option>
+          </select>
+          <select id="mvp-filter-regiao" onchange="renderizarRankingMvps()">
+            <option value="">Todas as Regiões da Competição</option>
+          </select>
+        </div>
+
+        <div id="mvp-ranking-grid" class="mvp-grid"></div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         ABA 4: ESTATÍSTICAS DE CONFRONTOS (H2H)
+         ========================================================= -->
+    <section id="tab-h2h" class="tab-panel">
+      <div class="panel-card">
+        <div class="panel-header">
+          <div>
+            <h2>Estatísticas de Confrontos & Composições</h2>
+            <div class="panel-subtitle">Compare elencos atuais, capitães, jogadores de ouro e histórico direto entre duas equipes.</div>
+          </div>
+        </div>
+
+        <div class="filters-bar" style="grid-template-columns: 1.3fr 1.3fr 1fr 1fr 1fr;">
+          <input type="text" id="h2h-team1" list="dl-times-jogadores" placeholder="Time 1 (Nome, Tag ou Jogador)..." oninput="renderizarH2H()" />
+          <input type="text" id="h2h-team2" list="dl-times-jogadores" placeholder="Time 2 (Nome, Tag ou Jogador)..." oninput="renderizarH2H()" />
+          <select id="h2h-filter-comp" onchange="atualizarFiltrosDependentes('h2h'); renderizarH2H();">
+            <option value="">Todas as Competições</option>
+          </select>
+          <select id="h2h-filter-temp" onchange="atualizarFiltrosDependentes('h2h'); renderizarH2H();">
+            <option value="">Todas as Temporadas</option>
+          </select>
+          <select id="h2h-filter-fase" onchange="renderizarH2H()">
+            <option value="">Todas as Fases</option>
+          </select>
+        </div>
+
+        <datalist id="dl-times-jogadores"></datalist>
+
+        <div id="h2h-content"></div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         ABA 5: ESTATÍSTICAS DE TIMES
+         ========================================================= -->
+    <section id="tab-times" class="tab-panel">
+      <div class="panel-card">
+        <div class="panel-header">
+          <div>
+            <h2>Estatísticas Comparativas de Times</h2>
+            <div class="panel-subtitle">Clique em qualquer Mapa/Local para destacar ambos os lados e ver o desempenho CT/TR específico no mapa.</div>
+          </div>
+          <button type="button" class="btn btn-secondary" id="btn-limpar-mapa-selecionado" style="display:none;" onclick="selecionarMapaTimes(null)">Limpar Seleção de Mapa</button>
+        </div>
+
+        <div class="filters-bar" style="grid-template-columns: 1.3fr 1.3fr 1fr 1fr 1fr;">
+          <input type="text" id="st-team1" list="dl-times-jogadores" placeholder="Time 1 (Nome, Tag ou Jogador)..." oninput="renderizarEstatisticasTimes()" />
+          <input type="text" id="st-team2" list="dl-times-jogadores" placeholder="Time 2 (Nome, Tag ou Jogador)..." oninput="renderizarEstatisticasTimes()" />
+          <select id="st-filter-comp" onchange="atualizarFiltrosDependentes('st'); renderizarEstatisticasTimes();">
+            <option value="">Todas as Competições</option>
+          </select>
+          <select id="st-filter-temp" onchange="atualizarFiltrosDependentes('st'); renderizarEstatisticasTimes();">
+            <option value="">Todas as Temporadas</option>
+          </select>
+          <select id="st-filter-fase" onchange="renderizarEstatisticasTimes()">
+            <option value="">Todas as Fases</option>
+          </select>
+        </div>
+
+        <div id="teams-stats-content"></div>
+      </div>
+    </section>
+
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    // =========================================================================
+    // CONFIGURAÇÃO DA URL DO GOOGLE APPS SCRIPT
+    // Cole aqui a URL da implantação do Web App gerada pelo Apps Script
+    // =========================================================================
+    const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxy_q2Rp53peexmERI6-b_VRyRJ5sBjf1YxmT8Zfxtg8fKWoyD2M11h3HTlA9DEuO8O4A/exec';
+
+    const MAPAS_PADRAO = [
+      'Mirage', 'Inferno', 'Nuke', 'Ancient', 'Anubis', 'Dust2', 'Vertigo', 'Train', 'Overpass'
+    ];
+
+    let DB = {
+      times: [],
+      jogadores: [],
+      competicoes: [],
+      transferencias: [],
+      confrontos: []
+    };
+
+    let parsedMatch = null;
+    let selectedMapForTeams = null;
+
+    // =========================================================================
+    // NAVEGAÇÃO ENTRE ABAS
+    // =========================================================================
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById(btn.dataset.tab).classList.add('active');
+      });
+    });
+
+    function showToast(msg, isError = false) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.style.borderColor = isError ? 'var(--loss-color)' : 'var(--accent)';
+      el.style.display = 'block';
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => { el.style.display = 'none'; }, 3800);
+    }
+
+    // =========================================================================
+    // NORMALIZAÇÃO DE COLUNAS DA PLANILHA
+    // =========================================================================
+    function getField(obj, candidates, fallback = '') {
+      if (!obj) return fallback;
+      const keys = Object.keys(obj);
+      for (const cand of candidates) {
+        const found = keys.find(k => k.trim().toUpperCase() === cand.toUpperCase());
+        if (found !== undefined && obj[found] !== '') return obj[found];
+      }
+      return fallback;
+    }
+
+    function normalizeTeam(raw) {
+      return {
+        nome: String(getField(raw, ['NOME', 'NOME DO TIME', 'TIME', 'EQUIPE'], '')).trim(),
+        tag: String(getField(raw, ['TAG', 'SIGLA'], '')).trim(),
+        regiao: String(getField(raw, ['REGIAO', 'REGIÃO'], '')).trim(),
+        logo: String(getField(raw, ['LOGO', 'URL LOGO', 'IMAGEM'], '')).trim(),
+        titulos: Number(getField(raw, ['TITULOS', 'TÍTULOS'], 0)) || 0
+      };
+    }
+
+    function normalizePlayer(raw) {
+      const generoRaw = String(getField(raw, ['GENERO', 'GÊNERO', 'SEXO'], 'M')).trim().toUpperCase();
+      const isFemale = generoRaw.startsWith('F') || generoRaw === 'MULHER' || generoRaw === 'FEMININO';
+      const capRaw = String(getField(raw, ['CAPITAO', 'CAPITÃO', 'FUNCAO', 'FUNÇÃO', 'CARGO'], '')).trim().toUpperCase();
+      const novatoRaw = String(getField(raw, ['NOVATO', 'ROOKIE', 'STATUS'], '')).trim().toUpperCase();
+
+      return {
+        nick: String(getField(raw, ['NICK', 'JOGADOR', 'NOME'], '')).trim(),
+        timeAtual: String(getField(raw, ['TIME ATUAL', 'TIME', 'EQUIPE'], '')).trim(),
+        naturalidade: String(getField(raw, ['NATURALIDADE', 'PAIS', 'PAÍS', 'NACIONALIDADE'], '')).trim(),
+        isFemale,
+        isCapitao: capRaw === 'SIM' || capRaw === 'CAPITAO' || capRaw === 'CAPITÃO' || capRaw === 'C',
+        isNovato: novatoRaw === 'SIM' || novatoRaw === 'NOVATO' || novatoRaw === 'ROOKIE',
+        titulos: Number(getField(raw, ['TITULOS', 'TÍTULOS'], 0)) || 0,
+        mvpsCamp: Number(getField(raw, ['MVPS', 'MVP'], 0)) || 0
+      };
+    }
+
+    function normalizeConfronto(raw) {
+      let mapas = [];
+      const mapasJsonStr = getField(raw, ['MAPAS_JSON'], '');
+      if (mapasJsonStr) {
+        try {
+          mapas = JSON.parse(mapasJsonStr);
+        } catch (e) {
+          mapas = [];
+        }
+      }
+
+      return {
+        id: String(getField(raw, ['ID_CONFRONTO', 'ID'], '')).trim(),
+        dataRegistro: String(getField(raw, ['DATA_REGISTRO'], '')).trim(),
+        competicao: String(getField(raw, ['COMPETICAO', 'COMPETIÇÃO'], '')).trim(),
+        temporada: String(getField(raw, ['TEMPORADA'], '')).trim(),
+        fase: String(getField(raw, ['FASE'], '')).trim(),
+        rodada: Number(getField(raw, ['RODADA'], 1)) || 1,
+        time1: String(getField(raw, ['TIME_1'], '')).trim(),
+        tag1: String(getField(raw, ['TAG_1'], '')).trim(),
+        logo1: String(getField(raw, ['LOGO_1'], '')).trim(),
+        placar1: Number(getField(raw, ['PLACAR_1'], 0)) || 0,
+        placar2: Number(getField(raw, ['PLACAR_2'], 0)) || 0,
+        time2: String(getField(raw, ['TIME_2'], '')).trim(),
+        tag2: String(getField(raw, ['TAG_2'], '')).trim(),
+        logo2: String(getField(raw, ['LOGO_2'], '')).trim(),
+        vencedor: String(getField(raw, ['VENCEDOR'], '')).trim(),
+        resumoTexto: String(getField(raw, ['RESUMO_TEXTO'], '')).trim(),
+        mvp: String(getField(raw, ['MVP_RODADA'], '')).trim(),
+        timeMvp: String(getField(raw, ['TIME_MVP'], '')).trim(),
+        logoTimeMvp: String(getField(raw, ['LOGO_TIME_MVP'], '')).trim(),
+        regiaoCompeticao: String(getField(raw, ['REGIAO_COMPETICAO'], '')).trim(),
+        mapas
+      };
+    }
+
+    function getTeamByNameOrTag(query) {
+      if (!query) return null;
+      const q = query.trim().toLowerCase();
+      return DB.times.find(t => t.nome.toLowerCase() === q || t.tag.toLowerCase() === q) || null;
+    }
+
+    function resolveTeamSearch(query) {
+      if (!query) return null;
+      const q = query.trim().toLowerCase();
+      // 1. Nome ou Tag exato
+      let team = DB.times.find(t => t.nome.toLowerCase() === q || t.tag.toLowerCase() === q);
+      if (team) return team;
+      // 2. Nome ou Tag parcial
+      team = DB.times.find(t => t.nome.toLowerCase().includes(q) || t.tag.toLowerCase().includes(q));
+      if (team) return team;
+      // 3. Jogador da composição atual
+      const player = DB.jogadores.find(p => p.nick.toLowerCase() === q || p.nick.toLowerCase().includes(q));
+      if (player && player.timeAtual) {
+        return getTeamByNameOrTag(player.timeAtual);
+      }
+      return null;
+    }
+
+    function getPlayerObj(nick) {
+      if (!nick) return null;
+      return DB.jogadores.find(p => p.nick.toLowerCase() === nick.trim().toLowerCase()) || null;
+    }
+
+    function formatPlayerSpan(nick) {
+      const p = getPlayerObj(nick);
+      const cls = p && p.isFemale ? 'player-female' : 'player-male';
+      return `<span class="${cls}">${escapeHtml(nick)}</span>`;
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function teamLogoImg(logoUrl, alt = '') {
+      if (!logoUrl) return '';
+      return `<img src="${escapeHtml(logoUrl)}" alt="${escapeHtml(alt)}" class="team-logo" onerror="this.style.display='none'">`;
+    }
+
+    // =========================================================================
+    // CARREGAMENTO DE DADOS DO APPS SCRIPT
+    // =========================================================================
+    async function carregarDadosPlanilha() {
+      if (!SCRIPT_URL || SCRIPT_URL.includes('COLE_AQUI')) {
+        showToast('Configure a constante SCRIPT_URL no código HTML para conectar à planilha.', true);
+        popularDatalists();
+        renderAllTabs();
+        return;
+      }
+
+      try {
+        const res = await fetch(SCRIPT_URL);
+        const data = await res.json();
+        if (data.status !== 'ok') throw new Error(data.message || 'Erro ao carregar dados');
+
+        DB.times = (data.times || []).map(normalizeTeam).filter(t => t.nome);
+        DB.jogadores = (data.jogadores || []).map(normalizePlayer).filter(p => p.nick);
+        DB.competicoes = data.competicoes || [];
+        DB.transferencias = data.transferencias || [];
+        DB.confrontos = (data.confrontos || []).map(normalizeConfronto);
+
+        popularDatalists();
+        popularFiltrosGlobais();
+        renderAllTabs();
+        showToast('Dados sincronizados com a planilha!');
+      } catch (err) {
+        console.error(err);
+        showToast('Falha ao carregar planilha: ' + err.message, true);
+      }
+    }
+
+    function popularDatalists() {
+      // Competições, Temporadas, Fases
+      const comps = new Set();
+      const temps = new Set();
+      const fases = new Set();
+
+      DB.competicoes.forEach(c => {
+        const n = getField(c, ['COMPETICAO', 'COMPETIÇÃO', 'NOME'], '');
+        const t = getField(c, ['TEMPORADA'], '');
+        const f = getField(c, ['FASE'], '');
+        if (n) comps.add(n);
+        if (t) temps.add(t);
+        if (f) fases.add(f);
+      });
+
+      DB.confrontos.forEach(c => {
+        if (c.competicao) comps.add(c.competicao);
+        if (c.temporada) temps.add(c.temporada);
+        if (c.fase) fases.add(c.fase);
+      });
+
+      document.getElementById('dl-competicoes').innerHTML = [...comps].map(v => `<option value="${escapeHtml(v)}">`).join('');
+      document.getElementById('dl-temporadas').innerHTML = [...temps].map(v => `<option value="${escapeHtml(v)}">`).join('');
+      document.getElementById('dl-fases').innerHTML = [...fases].map(v => `<option value="${escapeHtml(v)}">`).join('');
+
+      // Times e Jogadores para pesquisa
+      const opts = [];
+      DB.times.forEach(t => {
+        opts.push(`<option value="${escapeHtml(t.nome)}">${escapeHtml(t.tag)} - ${escapeHtml(t.nome)}</option>`);
+      });
+      DB.jogadores.forEach(p => {
+        if (p.timeAtual && p.timeAtual.toLowerCase() !== 'free agent') {
+          opts.push(`<option value="${escapeHtml(p.nick)}">Jogador de ${escapeHtml(p.timeAtual)}</option>`);
+        }
+      });
+      document.getElementById('dl-times-jogadores').innerHTML = opts.join('');
+    }
+
+    function popularFiltrosGlobais() {
+      const prefixes = ['hist', 'mvp', 'h2h', 'st'];
+      const comps = [...new Set(DB.confrontos.map(c => c.competicao).filter(Boolean))].sort();
+
+      prefixes.forEach(pref => {
+        const compSel = document.getElementById(`${pref}-filter-comp`);
+        const curComp = compSel.value;
+        compSel.innerHTML = `<option value="">Todas as Competições</option>` +
+          comps.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
+        compSel.value = curComp;
+        atualizarFiltrosDependentes(pref);
+      });
+
+      // Naturalidades e Regiões na aba MVPs
+      const nats = [...new Set(DB.jogadores.map(p => p.naturalidade).filter(Boolean))].sort();
+      document.getElementById('mvp-filter-nat').innerHTML =
+        `<option value="">Todas as Naturalidades</option>` +
+        nats.map(n => `<option value="${escapeHtml(n)}">${escapeHtml(n)}</option>`).join('');
+
+      const regioes = [...new Set([
+        ...DB.confrontos.map(c => c.regiaoCompeticao),
+        ...DB.times.map(t => t.regiao)
+      ].filter(Boolean))].sort();
+
+      document.getElementById('mvp-filter-regiao').innerHTML =
+        `<option value="">Todas as Regiões da Competição</option>` +
+        regioes.map(r => `<option value="${escapeHtml(r)}">${escapeHtml(r)}</option>`).join('');
+    }
+
+    function atualizarFiltrosDependentes(prefix) {
+      const comp = document.getElementById(`${prefix}-filter-comp`).value;
+      const tempSel = document.getElementById(`${prefix}-filter-temp`);
+      const faseSel = document.getElementById(`${prefix}-filter-fase`);
+
+      const curTemp = tempSel.value;
+      const curFase = faseSel.value;
+
+      const filteredByComp = comp ? DB.confrontos.filter(c => c.competicao === comp) : DB.confrontos;
+      const temps = [...new Set(filteredByComp.map(c => c.temporada).filter(Boolean))].sort();
+
+      tempSel.innerHTML = `<option value="">Todas as Temporadas</option>` +
+        temps.map(t => `<option value="${escapeHtml(t)}">${escapeHtml(t)}</option>`).join('');
+      if (temps.includes(curTemp)) tempSel.value = curTemp;
+
+      const selectedTemp = tempSel.value;
+      const filteredByTemp = selectedTemp ? filteredByComp.filter(c => c.temporada === selectedTemp) : filteredByComp;
+      const fases = [...new Set(filteredByTemp.map(c => c.fase).filter(Boolean))].sort();
+
+      faseSel.innerHTML = `<option value="">Todas as Fases</option>` +
+        fases.map(f => `<option value="${escapeHtml(f)}">${escapeHtml(f)}</option>`).join('');
+      if (fases.includes(curFase)) faseSel.value = curFase;
+    }
+
+    function renderAllTabs() {
+      renderizarHistorico();
+      renderizarRankingMvps();
+      renderizarH2H();
+      renderizarEstatisticasTimes();
+    }
+
+    // =========================================================================
+    // ABA 1: PARSER INTELIGENTE DE RESULTADOS + MVP + MAPAS
+    // =========================================================================
+    function analisarTextoResultado() {
+      const texto = document.getElementById('reg-resultado').value.trim();
+      const previewEl = document.getElementById('resultado-preview');
+
+      if (!texto) {
+        parsedMatch = null;
+        previewEl.innerHTML = `<span style="color: var(--text-muted);">Digite o resultado acima (ex: <strong>FURIA venceu MIBR por 2x0</strong> ou <strong>FUR 2 - 1 MIB</strong>).</span>`;
+        atualizarSelectMvp();
+        atualizarOpcoesVencedorMapas();
+        return;
+      }
+
+      // 1. Extrair placar nos formatos: 2x0, 2 x 0, 2 a 0, 2 - 0, 2-0, 2:0
+      const scoreRegex = /(\d+)\s*(?:x|a|-|:)\s*(\d+)/i;
+      const scoreMatch = texto.match(scoreRegex);
+
+      if (!scoreMatch) {
+        parsedMatch = null;
+        previewEl.innerHTML = `<span style="color: var(--draw-color);">⚠️ Placar não identificado ainda. Use formatos como <strong>2x0</strong>, <strong>2 a 1</strong> ou <strong>2 - 0</strong>.</span>`;
+        return;
+      }
+
+      const p1 = parseInt(scoreMatch[1], 10);
+      const p2 = parseInt(scoreMatch[2], 10);
+
+      // 2. Identificar os dois times mencionados no texto pela ordem de aparição
+      const encontrados = [];
+      const textoLower = texto.toLowerCase();
+
+      DB.times.forEach(team => {
+        const candidates = [team.nome, team.tag].filter(Boolean);
+        let earliestIdx = Infinity;
+        candidates.forEach(cand => {
+          const esc = cand.replace(/[.*+?^${}()|[\]\]/g, '\$&');
+          const regex = new RegExp(`(^|[^a-zA-Z0-9À-ÿ])${esc}([^a-zA-Z0-9À-ÿ]|$)`, 'i');
+          const m = regex.exec(texto);
+          if (m && m.index < earliestIdx) {
+            earliestIdx = m.index;
+          }
+        });
+        if (earliestIdx !== Infinity) {
+          encontrados.push({ team, index: earliestIdx });
+        }
+      });
+
+      encontrados.sort((a, b) => a.index - b.index);
+
+      if (encontrados.length < 2) {
+        parsedMatch = null;
+        previewEl.innerHTML = `<span style="color: var(--draw-color);">⚠️ Identificado placar <strong>${p1} x ${p2}</strong>, mas faltam reconhecer os 2 times cadastrados (Nome ou Tag).</span>`;
+        return;
+      }
+
+      const t1 = encontrados[0].team;
+      const t2 = encontrados[1].team;
+
+      // Verifica se há menção explícita de derrota/perdeu para inverter, senão o primeiro time mencionado recebe p1
+      const perdeuRegex = /(perdeu|derrotado)/i;
+      let placar1 = p1;
+      let placar2 = p2;
+      if (perdeuRegex.test(textoLower) && p1 > p2) {
+        placar1 = p2;
+        placar2 = p1;
+      }
+
+      let vencedor = 'Empate';
+      if (placar1 > placar2) vencedor = t1.nome;
+      else if (placar2 > placar1) vencedor = t2.nome;
+
+      parsedMatch = {
+        time1: t1,
+        time2: t2,
+        placar1,
+        placar2,
+        vencedor,
+        resumoTexto: texto
+      };
+
+      previewEl.innerHTML = `
+        <div style="display:flex; align-items:center; gap:14px; flex-wrap:wrap;">
+          <span class="team-pill">${teamLogoImg(t1.logo)} ${escapeHtml(t1.nome)} (${escapeHtml(t1.tag)})</span>
+          <span class="score-box">${placar1} x ${placar2}</span>
+          <span class="team-pill">${teamLogoImg(t2.logo)} ${escapeHtml(t2.nome)} (${escapeHtml(t2.tag)})</span>
+        </div>
+        <div>
+          <span style="color: var(--text-muted); font-size:0.82rem;">Vencedor: </span>
+          <strong style="color: ${vencedor === 'Empate' ? 'var(--draw-color)' : 'var(--win-color)'};">${escapeHtml(vencedor)}</strong>
+        </div>
+      `;
+
+      atualizarSelectMvp();
+      atualizarOpcoesVencedorMapas();
+    }
+
+    function getElencoAtual(teamName) {
+      if (!teamName) return [];
+      return DB.jogadores.filter(p => p.timeAtual.toLowerCase() === teamName.toLowerCase());
+    }
+
+    function atualizarSelectMvp() {
+      const sel = document.getElementById('reg-mvp');
+      const valorAnterior = sel.value;
+
+      if (!parsedMatch) {
+        sel.innerHTML = `<option value="">Aguardando identificação dos 2 times...</option>`;
+        return;
+      }
+
+      const elenco1 = getElencoAtual(parsedMatch.time1.nome);
+      const elenco2 = getElencoAtual(parsedMatch.time2.nome);
+
+      let html = `<option value="">Selecione o MVP da Rodada...</option>`;
+      if (elenco1.length) {
+        html += `<optgroup label="${escapeHtml(parsedMatch.time1.nome)} (${escapeHtml(parsedMatch.time1.tag)})">`;
+        elenco1.forEach(p => {
+          html += `<option value="${escapeHtml(p.nick)}" data-team="${escapeHtml(parsedMatch.time1.nome)}">${escapeHtml(p.nick)}</option>`;
+        });
+        html += `</optgroup>`;
+      }
+      if (elenco2.length) {
+        html += `<optgroup label="${escapeHtml(parsedMatch.time2.nome)} (${escapeHtml(parsedMatch.time2.tag)})">`;
+        elenco2.forEach(p => {
+          html += `<option value="${escapeHtml(p.nick)}" data-team="${escapeHtml(parsedMatch.time2.nome)}">${escapeHtml(p.nick)}</option>`;
+        });
+        html += `</optgroup>`;
+      }
+
+      sel.innerHTML = html;
+      if (valorAnterior) sel.value = valorAnterior;
+    }
+
+    function sortearMvp(modo) {
+      if (!parsedMatch) {
+        showToast('Informe primeiro os times e o resultado do confronto.', true);
+        return;
+      }
+
+      const elenco1 = getElencoAtual(parsedMatch.time1.nome);
+      const elenco2 = getElencoAtual(parsedMatch.time2.nome);
+      let pool = [];
+
+      if (modo === 'vencedor') {
+        if (parsedMatch.vencedor === parsedMatch.time1.nome) {
+          pool = elenco1;
+        } else if (parsedMatch.vencedor === parsedMatch.time2.nome) {
+          pool = elenco2;
+        } else {
+          showToast('O confronto está empatado! Use o botão "Aleatório" para sortear entre os dois times.', true);
+          return;
+        }
+      } else {
+        pool = [...elenco1, ...elenco2];
+      }
+
+      if (!pool.length) {
+        showToast('Nenhum jogador encontrado nas composições atuais desses times.', true);
+        return;
+      }
+
+      const escolhido = pool[Math.floor(Math.random() * pool.length)];
+      document.getElementById('reg-mvp').value = escolhido.nick;
+      showToast(`MVP sorteado: ${escolhido.nick} (${escolhido.timeAtual})`);
+    }
+
+    // GERENCIAMENTO DE MAPAS NO REGISTRO
+    function adicionarLinhaMapa() {
+      const container = document.getElementById('mapas-container');
+      const row = document.createElement('div');
+      row.className = 'map-row';
+
+      const t1Name = parsedMatch ? parsedMatch.time1.nome : 'Time 1';
+      const t2Name = parsedMatch ? parsedMatch.time2.nome : 'Time 2';
+
+      row.innerHTML = `
+        <input type="text" class="map-name-input" list="dl-mapas-cs" placeholder="Nome do Mapa / Local" />
+        <button type="button" class="btn btn-purple" title="Sortear Mapa" onclick="sortearMapaLinha(this)">🎲 Mapa</button>
+
+        <select class="map-winner-select">
+          <option value="">Vencedor do Mapa...</option>
+          <option value="${escapeHtml(t1Name)}">${escapeHtml(t1Name)}</option>
+          <option value="${escapeHtml(t2Name)}">${escapeHtml(t2Name)}</option>
+        </select>
+        <button type="button" class="btn btn-purple" title="Sortear Vencedor do Mapa" onclick="sortearVencedorMapaLinha(this)">🎲 Vencedor</button>
+
+        <select class="map-ct-select" title="Melhor de CT">
+          <option value="">Melhor CT...</option>
+          <option value="${escapeHtml(t1Name)}">CT: ${escapeHtml(t1Name)}</option>
+          <option value="${escapeHtml(t2Name)}">CT: ${escapeHtml(t2Name)}</option>
+        </select>
+
+        <select class="map-tr-select" title="Melhor de TR">
+          <option value="">Melhor TR...</option>
+          <option value="${escapeHtml(t1Name)}">TR: ${escapeHtml(t1Name)}</option>
+          <option value="${escapeHtml(t2Name)}">TR: ${escapeHtml(t2Name)}</option>
+        </select>
+
+        <button type="button" class="btn btn-secondary" title="Sortear Melhor CT e Melhor TR" onclick="sortearLadosMapaLinha(this)">🎲 CT/TR</button>
+        <button type="button" class="btn btn-danger" title="Remover Mapa" onclick="this.parentElement.remove()">✕</button>
+      `;
+
+      container.appendChild(row);
+    }
+
+    function atualizarOpcoesVencedorMapas() {
+      const t1Name = parsedMatch ? parsedMatch.time1.nome : 'Time 1';
+      const t2Name = parsedMatch ? parsedMatch.time2.nome : 'Time 2';
+
+      document.querySelectorAll('.map-row').forEach(row => {
+        const winSel = row.querySelector('.map-winner-select');
+        const ctSel = row.querySelector('.map-ct-select');
+        const trSel = row.querySelector('.map-tr-select');
+
+        const prevWin = winSel.value;
+        const prevCt = ctSel.value;
+        const prevTr = trSel.value;
+
+        winSel.innerHTML = `
+          <option value="">Vencedor do Mapa...</option>
+          <option value="${escapeHtml(t1Name)}">${escapeHtml(t1Name)}</option>
+          <option value="${escapeHtml(t2Name)}">${escapeHtml(t2Name)}</option>
+        `;
+        ctSel.innerHTML = `
+          <option value="">Melhor CT...</option>
+          <option value="${escapeHtml(t1Name)}">CT: ${escapeHtml(t1Name)}</option>
+          <option value="${escapeHtml(t2Name)}">CT: ${escapeHtml(t2Name)}</option>
+        `;
+        trSel.innerHTML = `
+          <option value="">Melhor TR...</option>
+          <option value="${escapeHtml(t1Name)}">TR: ${escapeHtml(t1Name)}</option>
+          <option value="${escapeHtml(t2Name)}">TR: ${escapeHtml(t2Name)}</option>
+        `;
+
+        if ([t1Name, t2Name].includes(prevWin)) winSel.value = prevWin;
+        if ([t1Name, t2Name].includes(prevCt)) ctSel.value = prevCt;
+        if ([t1Name, t2Name].includes(prevTr)) trSel.value = prevTr;
+      });
+    }
+
+    function sortearMapaLinha(btn) {
+      const row = btn.closest('.map-row');
+      const usados = [...document.querySelectorAll('.map-name-input')].map(i => i.value.trim().toLowerCase());
+      const disponiveis = MAPAS_PADRAO.filter(m => !usados.includes(m.toLowerCase()));
+      const pool = disponiveis.length ? disponiveis : MAPAS_PADRAO;
+      row.querySelector('.map-name-input').value = pool[Math.floor(Math.random() * pool.length)];
+    }
+
+    function sortearVencedorMapaLinha(btn) {
+      if (!parsedMatch) {
+        showToast('Identifique os 2 times no campo Resultado primeiro.', true);
+        return;
+      }
+      const row = btn.closest('.map-row');
+      const times = [parsedMatch.time1.nome, parsedMatch.time2.nome];
+      row.querySelector('.map-winner-select').value = times[Math.floor(Math.random() * times.length)];
+    }
+
+    function sortearLadosMapaLinha(btn) {
+      if (!parsedMatch) {
+        showToast('Identifique os 2 times no campo Resultado primeiro.', true);
+        return;
+      }
+      const row = btn.closest('.map-row');
+      const times = [parsedMatch.time1.nome, parsedMatch.time2.nome];
+      row.querySelector('.map-ct-select').value = times[Math.floor(Math.random() * times.length)];
+      row.querySelector('.map-tr-select').value = times[Math.floor(Math.random() * times.length)];
+    }
+
+    function limparFormularioRegistro() {
+      document.getElementById('reg-resultado').value = '';
+      document.getElementById('reg-mvp').innerHTML = `<option value="">Selecione ou sorteie o MVP...</option>`;
+      document.getElementById('mapas-container').innerHTML = '';
+      parsedMatch = null;
+      analisarTextoResultado();
+      adicionarLinhaMapa();
+    }
+
+    async function salvarConfronto() {
+      const competicao = document.getElementById('reg-comp').value.trim();
+      const temporada = document.getElementById('reg-temp').value.trim();
+      const fase = document.getElementById('reg-fase').value.trim();
+      const rodada = parseInt(document.getElementById('reg-rodada').value, 10) || 1;
+      const mvpSel = document.getElementById('reg-mvp');
+      const mvp = mvpSel.value.trim();
+
+      if (!competicao || !parsedMatch) {
+        showToast('Preencha a Competição e um Resultado válido identificando os 2 times.', true);
+        return;
+      }
+
+      // Descobre em qual time o MVP estava no momento do confronto
+      let timeMvp = '';
+      if (mvp) {
+        const selectedOption = mvpSel.options[mvpSel.selectedIndex];
+        timeMvp = (selectedOption && selectedOption.dataset.team) || (getPlayerObj(mvp)?.timeAtual) || '';
+      }
+
+      const mapas = [];
+      document.querySelectorAll('.map-row').forEach(row => {
+        const mapa = row.querySelector('.map-name-input').value.trim();
+        const vencedor = row.querySelector('.map-winner-select').value.trim();
+        const melhor_ct = row.querySelector('.map-ct-select').value.trim();
+        const melhor_tr = row.querySelector('.map-tr-select').value.trim();
+        if (mapa) {
+          mapas.push({ mapa, vencedor, melhor_ct, melhor_tr });
+        }
+      });
+
+      const payload = {
+        action: 'create_confronto',
+        competicao,
+        temporada,
+        fase,
+        rodada,
+        time1: parsedMatch.time1.nome,
+        tag1: parsedMatch.time1.tag,
+        placar1: parsedMatch.placar1,
+        placar2: parsedMatch.placar2,
+        time2: parsedMatch.time2.nome,
+        tag2: parsedMatch.time2.tag,
+        vencedor: parsedMatch.vencedor,
+        resumoTexto: parsedMatch.resumoTexto,
+        mvp,
+        timeMvp,
+        mapas
+      };
+
+      const btn = document.getElementById('btn-salvar-confronto');
+      btn.disabled = true;
+      btn.textContent = 'Salvando...';
+
+      try {
+        if (!SCRIPT_URL || SCRIPT_URL.includes('COLE_AQUI')) {
+          throw new Error('Configure a URL do Apps Script (SCRIPT_URL).');
+        }
+
+        const res = await fetch(SCRIPT_URL, {
+          method: 'POST',
+          body: JSON.stringify(payload)
+        });
+        const json = await res.json();
+        if (json.status !== 'ok') throw new Error(json.message || 'Erro ao salvar');
+
+        showToast('Confronto registrado com sucesso!');
+        limparFormularioRegistro();
+        await carregarDadosPlanilha();
+      } catch (err) {
+        showToast('Erro ao salvar: ' + err.message, true);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '💾 Salvar Confronto';
+      }
+    }
+
+    async function excluirConfronto(id) {
+      if (!id || !confirm('Deseja realmente excluir este confronto do histórico?')) return;
+      try {
+        const res = await fetch(SCRIPT_URL, {
+          method: 'POST',
+          body: JSON.stringify({ action: 'delete_confronto', id })
+        });
+        const json = await res.json();
+        if (json.status !== 'ok') throw new Error(json.message);
+        showToast('Confronto excluído.');
+        await carregarDadosPlanilha();
+      } catch (err) {
+        showToast('Erro ao excluir: ' + err.message, true);
+      }
+    }
+
+    // =========================================================================
+    // ABA 2: HISTÓRICO DE CONFRONTOS (ORDENADO POR COMPETIÇÃO, TEMPORADA, FASE, RODADA)
+    // =========================================================================
+    function renderizarHistorico() {
+      const search = document.getElementById('hist-search').value.trim().toLowerCase();
+      const comp = document.getElementById('hist-filter-comp').value;
+      const temp = document.getElementById('hist-filter-temp').value;
+      const fase = document.getElementById('hist-filter-fase').value;
+
+      let lista = DB.confrontos.filter(c => {
+        if (comp && c.competicao !== comp) return false;
+        if (temp && c.temporada !== temp) return false;
+        if (fase && c.fase !== fase) return false;
+        if (search) {
+          const hay = `${c.time1} ${c.tag1} ${c.time2} ${c.tag2}`.toLowerCase();
+          if (!hay.includes(search)) return false;
+        }
+        return true;
+      });
+
+      // Ordenação respeitando Competição -> Temporada -> Fase -> Rodada
+      lista.sort((a, b) => {
+        return a.competicao.localeCompare(b.competicao) ||
+               a.temporada.localeCompare(b.temporada) ||
+               a.fase.localeCompare(b.fase) ||
+               (a.rodada - b.rodada);
+      });
+
+      document.getElementById('hist-count').textContent = `${lista.length} confronto(s)`;
+      const tbody = document.getElementById('hist-tbody');
+
+      if (!lista.length) {
+        tbody.innerHTML = `<tr><td colspan="8" style="text-align:center; color:var(--text-muted); padding:24px;">Nenhum confronto encontrado para os filtros atuais.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = lista.map(c => {
+        const t1Obj = getTeamByNameOrTag(c.time1);
+        const t2Obj = getTeamByNameOrTag(c.time2);
+        const logo1 = c.logo1 || t1Obj?.logo || '';
+        const logo2 = c.logo2 || t2Obj?.logo || '';
+
+        const mvpTeamObj = getTeamByNameOrTag(c.timeMvp);
+        const logoMvp = c.logoTimeMvp || mvpTeamObj?.logo || '';
+
+        const mapasHtml = (c.mapas && c.mapas.length)
+          ? c.mapas.map(m => `
+              <div class="map-chip">
+                <span>${escapeHtml(m.mapa)}</span>
+                <span>
+                  <strong>${escapeHtml(m.vencedor || '-')}</strong>
+                  ${m.melhor_ct ? `<span class="side-badge side-ct">CT: ${escapeHtml(m.melhor_ct)}</span>` : ''}
+                  ${m.melhor_tr ? `<span class="side-badge side-tr">TR: ${escapeHtml(m.melhor_tr)}</span>` : ''}
+                </span>
+              </div>
+            `).join('')
+          : `<span style="color:var(--text-muted); font-size:0.8rem;">Sem mapas detalhados</span>`;
+
+        return `
+          <tr>
+            <td>
+              <div style="font-weight:700; color:var(--accent);">${escapeHtml(c.competicao)}</div>
+              <div style="font-size:0.78rem; color:var(--text-muted);">${escapeHtml(c.temporada)} • ${escapeHtml(c.fase)}</div>
+            </td>
+            <td><span class="badge-tag">Rodada ${c.rodada}</span></td>
+            <td>
+              <div class="team-pill">${teamLogoImg(logo1, c.time1)} <span>${escapeHtml(c.time1)}</span></div>
+            </td>
+            <td style="text-align:center;">
+              <span class="score-box">${c.placar1} x ${c.placar2}</span>
+            </td>
+            <td>
+              <div class="team-pill">${teamLogoImg(logo2, c.time2)} <span>${escapeHtml(c.time2)}</span></div>
+            </td>
+            <td style="min-width:250px;">${mapasHtml}</td>
+            <td>
+              ${c.mvp
+                ? `<div class="team-pill">${teamLogoImg(logoMvp, c.timeMvp)} ${formatPlayerSpan(c.mvp)}</div>`
+                : `<span style="color:var(--text-muted);">-</span>`}
+            </td>
+            <td style="text-align:center;">
+              <button type="button" class="btn btn-danger" style="padding:5px 9px;" onclick="excluirConfronto('${escapeHtml(c.id)}')">🗑️</button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    // =========================================================================
+    // ABA 3: ESTATÍSTICAS DE MVPS
+    // =========================================================================
+    function renderizarRankingMvps() {
+      const search = document.getElementById('mvp-search').value.trim().toLowerCase();
+      const comp = document.getElementById('mvp-filter-comp').value;
+      const temp = document.getElementById('mvp-filter-temp').value;
+      const fase = document.getElementById('mvp-filter-fase').value;
+      const nat = document.getElementById('mvp-filter-nat').value;
+      const regiao = document.getElementById('mvp-filter-regiao').value;
+
+      const filtrados = DB.confrontos.filter(c => {
+        if (!c.mvp) return false;
+        if (comp && c.competicao !== comp) return false;
+        if (temp && c.temporada !== temp) return false;
+        if (fase && c.fase !== fase) return false;
+        if (regiao && c.regiaoCompeticao !== regiao) return false;
+        return true;
+      });
+
+      const contagem = {};
+      filtrados.forEach(c => {
+        const key = c.mvp.trim();
+        contagem[key] = (contagem[key] || 0) + 1;
+      });
+
+      let ranking = Object.entries(contagem).map(([nick, qtd]) => {
+        const player = getPlayerObj(nick);
+        const timeAtual = player?.timeAtual || 'Free Agent';
+        const teamObj = getTeamByNameOrTag(timeAtual);
+        return {
+          nick,
+          qtd,
+          timeAtual,
+          tagAtual: teamObj?.tag || '',
+          logoAtual: teamObj?.logo || '',
+          naturalidade: player?.naturalidade || '',
+          isFemale: player?.isFemale || false
+        };
+      });
+
+      if (nat) {
+        ranking = ranking.filter(r => r.naturalidade === nat);
+      }
+
+      if (search) {
+        ranking = ranking.filter(r =>
+          `${r.nick} ${r.timeAtual} ${r.tagAtual}`.toLowerCase().includes(search)
+        );
+      }
+
+      ranking.sort((a, b) => b.qtd - a.qtd || a.nick.localeCompare(b.nick));
+
+      document.getElementById('mvp-total-badge').textContent = `${ranking.length} jogador(es)`;
+      const grid = document.getElementById('mvp-ranking-grid');
+
+      if (!ranking.length) {
+        grid.innerHTML = `<div style="color:var(--text-muted); padding:16px;">Nenhum MVP de Rodada encontrado para os filtros aplicados.</div>`;
+        return;
+      }
+
+      grid.innerHTML = ranking.map((item, idx) => `
+        <div class="mvp-card ${idx === 0 ? 'top-1' : ''}">
+          <div style="display:flex; align-items:center; gap:10px;">
+            <span class="mvp-rank-num">${idx + 1}º</span>
+            ${teamLogoImg(item.logoAtual, item.timeAtual)}
+            <div>
+              <div>${formatPlayerSpan(item.nick)}</div>
+              <div style="font-size:0.75rem; color:var(--text-muted);">${escapeHtml(item.timeAtual)} ${item.naturalidade ? '• ' + escapeHtml(item.naturalidade) : ''}</div>
+            </div>
+          </div>
+          <span class="mvp-count">${item.qtd}x</span>
+        </div>
+      `).join('');
+    }
+
+    // =========================================================================
+    // ABA 4: ESTATÍSTICAS DE CONFRONTOS (H2H + ELENCOS ATUAIS + MAPAS EM COMUM)
+    // =========================================================================
+    function contarMvpsRodadaJogador(nick, jogosFiltrados) {
+      const n = nick.toLowerCase();
+      return jogosFiltrados.filter(c => c.mvp && c.mvp.toLowerCase() === n).length;
+    }
+
+    function renderizarH2H() {
+      const q1 = document.getElementById('h2h-team1').value.trim();
+      const q2 = document.getElementById('h2h-team2').value.trim();
+      const comp = document.getElementById('h2h-filter-comp').value;
+      const temp = document.getElementById('h2h-filter-temp').value;
+      const fase = document.getElementById('h2h-filter-fase').value;
+
+      const t1 = resolveTeamSearch(q1);
+      const t2 = resolveTeamSearch(q2);
+      const container = document.getElementById('h2h-content');
+
+      if (!t1 || !t2) {
+        container.innerHTML = `<div style="color:var(--text-muted); padding:20px; text-align:center;">Pesquise e selecione os <strong>2 times</strong> (por Nome, Tag ou Jogador) acima para visualizar composições, capitães, jogador de ouro e estatísticas de confronto direto.</div>`;
+        return;
+      }
+
+      const jogosEscopo = DB.confrontos.filter(c => {
+        if (comp && c.competicao !== comp) return false;
+        if (temp && c.temporada !== temp) return false;
+        if (fase && c.fase !== fase) return false;
+        return true;
+      });
+
+      const elenco1 = getElencoAtual(t1.nome);
+      const elenco2 = getElencoAtual(t2.nome);
+
+      // Confrontos diretos entre t1 e t2
+      const h2hGames = jogosEscopo.filter(c =>
+        (c.time1.toLowerCase() === t1.nome.toLowerCase() && c.time2.toLowerCase() === t2.nome.toLowerCase()) ||
+        (c.time1.toLowerCase() === t2.nome.toLowerCase() && c.time2.toLowerCase() === t1.nome.toLowerCase())
+      );
+
+      let vit1 = 0, vit2 = 0, empates = 0;
+      const h2hMapsStats = {};
+
+      h2hGames.forEach(c => {
+        if (c.vencedor.toLowerCase() === t1.nome.toLowerCase()) vit1++;
+        else if (c.vencedor.toLowerCase() === t2.nome.toLowerCase()) vit2++;
+        else empates++;
+
+        (c.mapas || []).forEach(m => {
+          if (!m.mapa) return;
+          if (!h2hMapsStats[m.mapa]) h2hMapsStats[m.mapa] = { total: 0, v1: 0, v2: 0 };
+          h2hMapsStats[m.mapa].total++;
+          if (m.vencedor && m.vencedor.toLowerCase() === t1.nome.toLowerCase()) h2hMapsStats[m.mapa].v1++;
+          if (m.vencedor && m.vencedor.toLowerCase() === t2.nome.toLowerCase()) h2hMapsStats[m.mapa].v2++;
+        });
+      });
+
+      // Jogador de Ouro (Mais MVP de Rodadas entre os jogadores dos dois times)
+      const todosJogadores = [...elenco1, ...elenco2].map(p => ({
+        ...p,
+        mvpRodadas: contarMvpsRodadaJogador(p.nick, jogosEscopo)
+      })).sort((a, b) => b.mvpRodadas - a.mvpRodadas);
+
+      const jogadorDeOuro = todosJogadores[0] && todosJogadores[0].mvpRodadas > 0 ? todosJogadores[0] : null;
+
+      function renderRosterCard(team, elenco, cssClass) {
+        const capitao = elenco.find(p => p.isCapitao);
+        const rows = elenco.map(p => {
+          const mvpRod = contarMvpsRodadaJogador(p.nick, jogosEscopo);
+          return `
+            <tr>
+              <td>
+                ${p.isNovato ? `<span class="rookie-dot" title="Novato"></span>` : ''}
+                ${formatPlayerSpan(p.nick)}
+                ${p.isCapitao ? `<span class="captain-badge">CAPITÃO</span>` : ''}
+              </td>
+              <td><span class="badge-tag">${escapeHtml(p.naturalidade || '-')}</span></td>
+              <td style="text-align:center; color:var(--accent); font-weight:700;">${p.titulos}</td>
+              <td style="text-align:center; color:#a371f7; font-weight:700;">${p.mvpsCamp}</td>
+              <td style="text-align:center; color:var(--win-color); font-weight:700;">${mvpRod}</td>
+            </tr>
+          `;
+        }).join('');
+
+        return `
+          <div class="roster-box ${cssClass}">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+              <div style="display:flex; align-items:center; gap:12px;">
+                ${team.logo ? `<img src="${escapeHtml(team.logo)}" class="team-logo-lg" alt="">` : ''}
+                <div>
+                  <div style="font-size:1.1rem; font-weight:800;">${escapeHtml(team.nome)}</div>
+                  <div style="display:flex; gap:6px; margin-top:4px; flex-wrap:wrap;">
+                    <span class="badge-tag">${escapeHtml(team.tag)}</span>
+                    <span class="badge-tag">${escapeHtml(team.regiao || 'Sem Região')}</span>
+                    <span class="badge-tag">Capitão: ${capitao ? escapeHtml(capitao.nick) : 'N/D'}</span>
+                  </div>
+                </div>
+              </div>
+              <div class="stat-mini-box" style="padding:8px 14px;">
+                <div style="font-size:0.7rem; color:var(--text-muted);">TÍTULOS</div>
+                <div class="num" style="font-size:1.25rem; color:var(--accent);">${team.titulos}</div>
+              </div>
+            </div>
+
+            <table>
+              <thead>
+                <tr>
+                  <th>Jogador (● Novato)</th>
+                  <th>Nat.</th>
+                  <th style="text-align:center;">Títulos</th>
+                  <th style="text-align:center;">MVPs</th>
+                  <th style="text-align:center;">MVP Rod.</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${rows || `<tr><td colspan="5" style="text-align:center; color:var(--text-muted);">Sem jogadores cadastrados</td></tr>`}
+              </tbody>
+            </table>
+          </div>
+        `;
+      }
+
+      const h2hMapsHtml = Object.entries(h2hMapsStats).map(([mapa, st]) => `
+        <div class="map-chip" style="padding:8px 12px;">
+          <div>
+            <strong>${escapeHtml(mapa)}</strong>
+            <span style="color:var(--text-muted); margin-left:6px;">(${st.total}x)</span>
+          </div>
+          <div>
+            <span style="color:var(--male-color); font-weight:700;">${escapeHtml(t1.tag)}: ${st.v1}V</span>
+            <span style="color:var(--text-muted); margin:0 6px;">|</span>
+            <span style="color:var(--loss-color); font-weight:700;">${escapeHtml(t2.tag)}: ${st.v2}V</span>
+          </div>
+        </div>
+      `).join('');
+
+      container.innerHTML = `
+        <div class="h2h-layout">
+          <div class="rosters-pair">
+            ${renderRosterCard(t1, elenco1, 'team-1')}
+            ${renderRosterCard(t2, elenco2, 'team-2')}
+          </div>
+
+          <div class="roster-box">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <strong>ESTATÍSTICAS (${escapeHtml(t1.tag)} vs ${escapeHtml(t2.tag)})</strong>
+              <span class="badge-tag">${h2hGames.length} jogo(s)</span>
+            </div>
+
+            <div class="h2h-score-boxes">
+              <div class="stat-mini-box" style="border-color: var(--male-color);">
+                <div style="font-size:0.75rem; color:var(--male-color); font-weight:700;">VIT. ${escapeHtml(t1.tag)}</div>
+                <div class="num">${vit1}</div>
+              </div>
+              <div class="stat-mini-box" style="border-color: var(--draw-color);">
+                <div style="font-size:0.75rem; color:var(--draw-color); font-weight:700;">EMPATES</div>
+                <div class="num">${empates}</div>
+              </div>
+              <div class="stat-mini-box" style="border-color: var(--loss-color);">
+                <div style="font-size:0.75rem; color:var(--loss-color); font-weight:700;">VIT. ${escapeHtml(t2.tag)}</div>
+                <div class="num">${vit2}</div>
+              </div>
+            </div>
+
+            <div class="ct-tr-box" style="border-color: var(--accent);">
+              <div style="font-size:0.76rem; color:var(--accent); font-weight:800;">👑 JOGADOR DE OURO (MAIS MVP DE RODADAS)</div>
+              <div style="margin-top:6px; font-size:1rem;">
+                ${jogadorDeOuro
+                  ? `${formatPlayerSpan(jogadorDeOuro.nick)} <span class="badge-tag">${escapeHtml(jogadorDeOuro.timeAtual)}</span> — <strong>${jogadorDeOuro.mvpRodadas}x MVP de Rodada</strong>`
+                  : `<span style="color:var(--text-muted); font-size:0.85rem;">Nenhum MVP de Rodada registrado para estes elencos no filtro atual.</span>`}
+              </div>
+            </div>
+
+            <div style="margin-top:14px;">
+              <div style="font-size:0.82rem; font-weight:700; margin-bottom:8px; color:var(--text-muted);">📍 MAPAS / LOCAIS DO CONFRONTO DIRETO</div>
+              ${h2hMapsHtml || `<div style="color:var(--text-muted); font-size:0.84rem;">Nenhum mapa registrado entre essas duas equipes neste filtro.</div>`}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // ABA 5: ESTATÍSTICAS DE TIMES (DIVIDIDA NO MEIO + CORRIDA MVP + CT/TR POR MAPA)
+    // =========================================================================
+    function selecionarMapaTimes(mapa) {
+      selectedMapForTeams = (selectedMapForTeams === mapa) ? null : mapa;
+      document.getElementById('btn-limpar-mapa-selecionado').style.display = selectedMapForTeams ? 'inline-flex' : 'none';
+      renderizarEstatisticasTimes();
+    }
+
+    function calcularStatsTime(teamName, jogosEscopo) {
+      const tLower = teamName.toLowerCase();
+      let jogos = 0, vitorias = 0, derrotas = 0, empates = 0;
+      const maps = {};
+      let ctTotal = 0, trTotal = 0;
+
+      jogosEscopo.forEach(c => {
+        const isT1 = c.time1.toLowerCase() === tLower;
+        const isT2 = c.time2.toLowerCase() === tLower;
+        if (!isT1 && !isT2) return;
+
+        jogos++;
+        if (c.vencedor.toLowerCase() === tLower) vitorias++;
+        else if (c.vencedor.toLowerCase() === 'empate') empates++;
+        else derrotas++;
+
+        (c.mapas || []).forEach(m => {
+          if (!m.mapa) return;
+          if (!maps[m.mapa]) {
+            maps[m.mapa] = { mapa: m.mapa, jogados: 0, vitorias: 0, derrotas: 0, ct: 0, tr: 0 };
+          }
+          maps[m.mapa].jogados++;
+          if (m.vencedor && m.vencedor.toLowerCase() === tLower) {
+            maps[m.mapa].vitorias++;
+          } else if (m.vencedor) {
+            maps[m.mapa].derrotas++;
+          }
+
+          if (m.melhor_ct && m.melhor_ct.toLowerCase() === tLower) {
+            ctTotal++;
+            maps[m.mapa].ct++;
+          }
+          if (m.melhor_tr && m.melhor_tr.toLowerCase() === tLower) {
+            trTotal++;
+            maps[m.mapa].tr++;
+          }
+        });
+      });
+
+      const mapList = Object.values(maps).map(m => ({
+        ...m,
+        winRate: m.jogados ? Math.round((m.vitorias / m.jogados) * 100) : 0,
+        lossRate: m.jogados ? Math.round((m.derrotas / m.jogados) * 100) : 0
+      })).sort((a, b) => b.winRate - a.winRate || b.jogados - a.jogados);
+
+      return { jogos, vitorias, derrotas, empates, mapList, mapsByName: maps, ctTotal, trTotal };
+    }
+
+    function renderizarEstatisticasTimes() {
+      const q1 = document.getElementById('st-team1').value.trim();
+      const q2 = document.getElementById('st-team2').value.trim();
+      const comp = document.getElementById('st-filter-comp').value;
+      const temp = document.getElementById('st-filter-temp').value;
+      const fase = document.getElementById('st-filter-fase').value;
+
+      const t1 = resolveTeamSearch(q1);
+      const t2 = resolveTeamSearch(q2);
+      const container = document.getElementById('teams-stats-content');
+
+      if (!t1 || !t2) {
+        container.innerHTML = `<div style="color:var(--text-muted); padding:20px; text-align:center;">Selecione os <strong>2 times</strong> nas barras de pesquisa acima para comparar ranking de mapas, corrida pelo MVP e desempenho CT/TR.</div>`;
+        return;
+      }
+
+      const jogosEscopo = DB.confrontos.filter(c => {
+        if (comp && c.competicao !== comp) return false;
+        if (temp && c.temporada !== temp) return false;
+        if (fase && c.fase !== fase) return false;
+        return true;
+      });
+
+      const st1 = calcularStatsTime(t1.nome, jogosEscopo);
+      const st2 = calcularStatsTime(t2.nome, jogosEscopo);
+
+      // Corrida pelo MVP no centro (jogadores dos 2 times ordenados por MVP de Rodadas)
+      const elenco1 = getElencoAtual(t1.nome).map(p => ({ ...p, team: t1, mvps: contarMvpsRodadaJogador(p.nick, jogosEscopo) }));
+      const elenco2 = getElencoAtual(t2.nome).map(p => ({ ...p, team: t2, mvps: contarMvpsRodadaJogador(p.nick, jogosEscopo) }));
+      const corridaMvp = [...elenco1, ...elenco2].sort((a, b) => b.mvps - a.mvps || a.nick.localeCompare(b.nick));
+
+      function renderSidePanel(team, stats, otherTeam, otherStats, borderClass) {
+        const totalLadosGeral = stats.ctTotal + stats.trTotal;
+        const ctPctGeral = totalLadosGeral ? Math.round((stats.ctTotal / totalLadosGeral) * 100) : 50;
+        const trPctGeral = totalLadosGeral ? 100 - ctPctGeral : 50;
+
+        let melhorLadoGeral = 'Equilibrado';
+        if (stats.ctTotal > stats.trTotal) melhorLadoGeral = `Melhor de CT (${stats.ctTotal}x vs ${stats.trTotal}x TR)`;
+        else if (stats.trTotal > stats.ctTotal) melhorLadoGeral = `Melhor de TR (${stats.trTotal}x vs ${stats.ctTotal}x CT)`;
+
+        // Estatística CT/TR específica do mapa selecionado
+        let mapaCtTrHtml = '';
+        if (selectedMapForTeams) {
+          const mData = stats.mapsByName[selectedMapForTeams];
+          if (mData && (mData.ct + mData.tr) > 0) {
+            const totM = mData.ct + mData.tr;
+            const ctM = Math.round((mData.ct / totM) * 100);
+            const trM = 100 - ctM;
+            const ladoM = mData.ct > mData.tr ? 'Melhor de CT' : (mData.tr > mData.ct ? 'Melhor de TR' : 'Equilibrado CT/TR');
+            mapaCtTrHtml = `
+              <div class="ct-tr-box" style="border-color: var(--accent);">
+                <div style="font-size:0.78rem; color:var(--accent); font-weight:800;">📍 DESEMPENHO CT/TR EM: ${escapeHtml(selectedMapForTeams.toUpperCase())}</div>
+                <div style="font-size:0.86rem; margin-top:4px; font-weight:700;">${ladoM} (${mData.ct} CT / ${mData.tr} TR)</div>
+                <div class="ct-tr-bar">
+                  <div style="width:${ctM}%; background:var(--ct-color);"></div>
+                  <div style="width:${trM}%; background:var(--tr-color);"></div>
+                </div>
+                <div style="display:flex; justify-content:space-between; font-size:0.75rem;">
+                  <span style="color:var(--ct-color);">CT: ${ctM}%</span>
+                  <span style="color:var(--tr-color);">TR: ${trM}%</span>
+                </div>
+              </div>
+            `;
+          } else {
+            mapaCtTrHtml = `
+              <div class="ct-tr-box" style="border-color: var(--accent);">
+                <div style="font-size:0.78rem; color:var(--accent); font-weight:800;">📍 DESEMPENHO CT/TR EM: ${escapeHtml(selectedMapForTeams.toUpperCase())}</div>
+                <div style="font-size:0.82rem; color:var(--text-muted); margin-top:4px;">Sem registros de CT/TR neste mapa para ${escapeHtml(team.tag)}.</div>
+              </div>
+            `;
+          }
+        }
+
+        const mapsHtml = stats.mapList.map((m, idx) => {
+          const otherM = otherStats.mapsByName[m.mapa];
+          const otherWinRate = otherM && otherM.jogados ? Math.round((otherM.vitorias / otherM.jogados) * 100) : -1;
+
+          // Logo do time melhor neste mapa entre os 2 selecionados
+          let betterLogo = '';
+          if (m.winRate > otherWinRate) betterLogo = team.logo;
+          else if (otherWinRate > m.winRate) betterLogo = otherTeam.logo;
+
+          const isSelected = selectedMapForTeams === m.mapa;
+
+          return `
+            <div class="map-rank-item ${isSelected ? 'highlighted' : ''}" onclick="selecionarMapaTimes('${escapeHtml(m.mapa)}')">
+              <div style="display:flex; align-items:center; gap:8px;">
+                <span style="color:var(--text-muted); font-size:0.78rem; font-weight:700;">${idx + 1}º</span>
+                <strong>${escapeHtml(m.mapa)}</strong>
+                ${betterLogo ? teamLogoImg(betterLogo, 'Melhor no mapa') : ''}
+                <span class="badge-tag">${m.jogados}x</span>
+              </div>
+              <div style="font-size:0.82rem; display:flex; align-items:center; gap:8px;">
+                <span style="color:var(--win-color); font-weight:700;">${m.vitorias}V (${m.winRate}%)</span>
+                <span style="color:var(--text-muted);">|</span>
+                <span style="color:var(--loss-color); font-weight:700;">${m.derrotas}D (${m.lossRate}%)</span>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        return `
+          <div class="roster-box ${borderClass}">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+              <div style="display:flex; align-items:center; gap:10px;">
+                ${team.logo ? `<img src="${escapeHtml(team.logo)}" class="team-logo-lg" alt="">` : ''}
+                <div>
+                  <div style="font-size:1.08rem; font-weight:800;">${escapeHtml(team.nome)}</div>
+                  <span class="badge-tag">${escapeHtml(team.tag)} • ${escapeHtml(team.regiao || '')}</span>
+                </div>
+              </div>
+              <div style="text-align:right; font-size:0.82rem;">
+                <div><strong>${stats.jogos}</strong> jogos</div>
+                <div style="color:var(--win-color);">${stats.vitorias}V • <span style="color:var(--loss-color);">${stats.derrotas}D</span> • <span style="color:var(--draw-color);">${stats.empates}E</span></div>
+              </div>
+            </div>
+
+            <!-- ESTATÍSTICA GERAL CT vs TR -->
+            <div class="ct-tr-box">
+              <div style="font-size:0.75rem; color:var(--text-muted); font-weight:700;">LADO DOMINANTE (GERAL)</div>
+              <div style="font-size:0.86rem; font-weight:700; margin-top:3px;">${melhorLadoGeral}</div>
+              <div class="ct-tr-bar">
+                <div style="width:${ctPctGeral}%; background:var(--ct-color);"></div>
+                <div style="width:${trPctGeral}%; background:var(--tr-color);"></div>
+              </div>
+              <div style="display:flex; justify-content:space-between; font-size:0.75rem;">
+                <span style="color:var(--ct-color);">CT: ${ctPctGeral}% (${stats.ctTotal})</span>
+                <span style="color:var(--tr-color);">TR: ${trPctGeral}% (${stats.trTotal})</span>
+              </div>
+            </div>
+
+            ${mapaCtTrHtml}
+
+            <div style="font-size:0.8rem; font-weight:700; color:var(--text-muted); margin:12px 0 8px;">🗺️ RANKING DE MAPAS (CLIQUE PARA DESTACAR)</div>
+            ${mapsHtml || `<div style="color:var(--text-muted); font-size:0.84rem;">Nenhum mapa jogado neste filtro.</div>`}
+          </div>
+        `;
+      }
+
+      const corridaHtml = corridaMvp.map((p, idx) => `
+        <div class="mvp-card ${idx === 0 && p.mvps > 0 ? 'top-1' : ''}" style="margin-bottom:8px;">
+          <div style="display:flex; align-items:center; gap:8px;">
+            <span class="mvp-rank-num">${idx + 1}º</span>
+            ${teamLogoImg(p.team.logo, p.team.nome)}
+            <div>
+              <div>${formatPlayerSpan(p.nick)}</div>
+              <div style="font-size:0.73rem; color:var(--text-muted);">${escapeHtml(p.team.tag)}</div>
+            </div>
+          </div>
+          <span class="mvp-count">${p.mvps}x MVP</span>
+        </div>
+      `).join('');
+
+      container.innerHTML = `
+        <div class="teams-split-layout">
+          ${renderSidePanel(t1, st1, t2, st2, 'team-1')}
+
+          <div class="roster-box" style="border-top: 3px solid var(--accent);">
+            <div style="text-align:center; margin-bottom:12px;">
+              <div style="font-weight:800; color:var(--accent);">⭐ CORRIDA PELO MVP</div>
+              <div style="font-size:0.78rem; color:var(--text-muted);">MVPs de Rodadas dos dois elencos</div>
+            </div>
+            ${corridaHtml || `<div style="color:var(--text-muted); text-align:center;">Sem jogadores nos elencos.</div>`}
+          </div>
+
+          ${renderSidePanel(t2, st2, t1, st1, 'team-2')}
+        </div>
+      `;
+    }
+
+    // INICIALIZAÇÃO
+    adicionarLinhaMapa();
+    carregarDadosPlanilha();
+  </script>
+</body>
+</html>
