@@ -2661,10 +2661,42 @@
         return true;
       });
 
+      const getGroupKey = (item) => `${normalizeText(item.competicao)}||${normalizeText(item.temporada)}||${normalizeText(item.fase)}`;
+      const groupMeta = new Map();
+      lista.forEach(item => {
+        const key = getGroupKey(item);
+        const ts = parseDataRegistroTimestamp(item.dataRegistro);
+        const idx = item._idx || 0;
+        const prev = groupMeta.get(key);
+        if (!prev) {
+          groupMeta.set(key, { maxTs: ts, maxIdx: idx });
+        } else {
+          if (ts > prev.maxTs) prev.maxTs = ts;
+          if (idx > prev.maxIdx) prev.maxIdx = idx;
+        }
+      });
+
       lista.sort((a, b) => {
-        const tsA = parseDataRegistroTimestamp(a.dataRegistro);
-        const tsB = parseDataRegistroTimestamp(b.dataRegistro);
-        if (tsA && tsB && tsA !== tsB) return tsB - tsA;
+        const keyA = getGroupKey(a);
+        const keyB = getGroupKey(b);
+
+        if (keyA === keyB) {
+          const rodA = Number(a.rodada) || 0;
+          const rodB = Number(b.rodada) || 0;
+          if (rodA !== rodB) return rodA - rodB;
+
+          const tsA = parseDataRegistroTimestamp(a.dataRegistro);
+          const tsB = parseDataRegistroTimestamp(b.dataRegistro);
+          if (tsA && tsB && tsA !== tsB) return tsB - tsA;
+
+          return (b._idx || 0) - (a._idx || 0);
+        }
+
+        const metaA = groupMeta.get(keyA);
+        const metaB = groupMeta.get(keyB);
+        if (metaA.maxTs && metaB.maxTs && metaA.maxTs !== metaB.maxTs) {
+          return metaB.maxTs - metaA.maxTs;
+        }
 
         const tempCmp = b.temporada.localeCompare(a.temporada, 'pt-BR', { numeric: true });
         if (tempCmp !== 0) return tempCmp;
@@ -2675,9 +2707,7 @@
         const faseCmp = b.fase.localeCompare(a.fase, 'pt-BR', { numeric: true });
         if (faseCmp !== 0) return faseCmp;
 
-        if (b.rodada !== a.rodada) return b.rodada - a.rodada;
-
-        return (b._idx || 0) - (a._idx || 0);
+        return metaB.maxIdx - metaA.maxIdx;
       });
 
       document.getElementById('hist-count').textContent = `${lista.length} confronto(s)`;
