@@ -1463,7 +1463,7 @@
         <div class="panel-header">
           <div>
             <h2>Histórico de Confrontos</h2>
-            <div class="panel-subtitle">Organizado por Competição, Temporada, Fase e Rodada.</div>
+            <div class="panel-subtitle">Organizado dos confrontos mais recentes para os mais antigos.</div>
           </div>
           <span id="hist-count" class="badge-tag">0 confrontos</span>
         </div>
@@ -1673,14 +1673,39 @@
     }
 
     // =========================================================================
-    // NORMALIZAÇÃO DE COLUNAS E IMAGENS DA PLANILHA
+    // NORMALIZAÇÃO DE COLUNAS E IMAGENS DA PLANILHA (ABA cadastro_times)
     // =========================================================================
+    function normalizeKey(str) {
+      return String(str || '')
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .trim()
+        .toUpperCase();
+    }
+
+    function normalizeText(str) {
+      return String(str || '')
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .replace(/\s+/g, ' ')
+        .trim()
+        .toLowerCase();
+    }
+
     function normalizeImageUrl(url) {
-      const clean = String(url || '').trim();
+      let clean = String(url || '').trim();
       if (!clean) return '';
-      const driveMatch = clean.match(/drive\.google\.com\/(?:file\/d\/|open\?id=|uc\?(?:export=view&)?id=)([a-zA-Z0-9_-]+)/i);
+      const imgFormulaMatch = clean.match(/^=\s*IMAGE\s*\(\s*["']([^"']+)["']/i);
+      if (imgFormulaMatch && imgFormulaMatch[1]) {
+        clean = imgFormulaMatch[1].trim();
+      }
+      const driveMatch = clean.match(/drive\.google\.com\/(?:file\/d\/|open\?id=|uc\?(?:export=view&)?id=|thumbnail\?id=)([a-zA-Z0-9_-]+)/i);
       if (driveMatch && driveMatch[1]) {
         return `https://drive.google.com/thumbnail?id=${driveMatch[1]}&sz=w200`;
+      }
+      const lh3Match = clean.match(/lh3\.googleusercontent\.com\/d\/([a-zA-Z0-9_-]+)/i);
+      if (lh3Match && lh3Match[1]) {
+        return `https://drive.google.com/thumbnail?id=${lh3Match[1]}&sz=w200`;
       }
       return clean;
     }
@@ -1689,18 +1714,42 @@
       if (!obj) return fallback;
       const keys = Object.keys(obj);
       for (const cand of candidates) {
-        const found = keys.find(k => k.trim().toUpperCase() === cand.toUpperCase());
-        if (found !== undefined && obj[found] !== '') return obj[found];
+        const normCand = normalizeKey(cand);
+        const found = keys.find(k => normalizeKey(k) === normCand);
+        if (found !== undefined && obj[found] !== null && obj[found] !== '') return obj[found];
       }
       return fallback;
     }
 
+    function extractLogoFromCadastroTimes(raw) {
+      const explicit = getField(raw, [
+        'LOGO', 'LOGO TIME', 'LOGO_TIME', 'LOGOTIME', 'LOGO DA EQUIPE', 'LOGO_EQUIPE',
+        'URL LOGO', 'URL_LOGO', 'LINK LOGO', 'LINK_LOGO', 'IMAGEM', 'ESCUDO', 'URL', 'ICON', 'ICONE'
+      ], '');
+      if (explicit) return normalizeImageUrl(explicit);
+
+      if (raw && typeof raw === 'object') {
+        for (const k of Object.keys(raw)) {
+          const nk = normalizeKey(k);
+          const val = String(raw[k] || '').trim();
+          if (!val) continue;
+          if (nk.includes('LOGO') || nk.includes('ESCUDO') || nk.includes('IMAGEM') || nk.includes('IMG') || nk.includes('ICON')) {
+            return normalizeImageUrl(val);
+          }
+          if (/^https?:\/\//i.test(val) || /^=\s*IMAGE\s*\(/i.test(val)) {
+            return normalizeImageUrl(val);
+          }
+        }
+      }
+      return '';
+    }
+
     function normalizeTeam(raw) {
       return {
-        nome: String(getField(raw, ['NOME', 'NOME DO TIME', 'TIME', 'EQUIPE'], '')).trim(),
+        nome: String(getField(raw, ['NOME', 'NOME DO TIME', 'NOME_TIME', 'TIME', 'EQUIPE'], '')).trim(),
         tag: String(getField(raw, ['TAG', 'SIGLA'], '')).trim(),
         regiao: String(getField(raw, ['REGIAO', 'REGIÃO'], '')).trim(),
-        logo: normalizeImageUrl(getField(raw, ['LOGO', 'LOGO TIME', 'LOGO_TIME', 'URL LOGO', 'IMAGEM', 'ESCUDO', 'URL'], '')),
+        logo: extractLogoFromCadastroTimes(raw),
         titulos: Number(getField(raw, ['TITULOS', 'TÍTULOS'], 0)) || 0
       };
     }
@@ -1733,7 +1782,7 @@
       };
     }
 
-    function normalizeConfronto(raw) {
+    function normalizeConfronto(raw, idx = 0) {
       let mapas = [];
       const mapasJsonStr = getField(raw, ['MAPAS_JSON'], '');
       if (mapasJsonStr) {
@@ -1745,8 +1794,9 @@
       }
 
       return {
+        _idx: idx,
         id: String(getField(raw, ['ID_CONFRONTO', 'ID'], '')).trim(),
-        dataRegistro: String(getField(raw, ['DATA_REGISTRO'], '')).trim(),
+        dataRegistro: String(getField(raw, ['DATA_REGISTRO', 'DATA'], '')).trim(),
         competicao: String(getField(raw, ['COMPETICAO', 'COMPETIÇÃO'], '')).trim(),
         temporada: String(getField(raw, ['TEMPORADA'], '')).trim(),
         fase: String(getField(raw, ['FASE'], '')).trim(),
@@ -1771,18 +1821,34 @@
 
     function getTeamByNameOrTag(query) {
       if (!query) return null;
-      const q = query.trim().toLowerCase();
-      return DB.times.find(t => t.nome.toLowerCase() === q || t.tag.toLowerCase() === q) || null;
+      const q = normalizeText(query);
+      if (!q) return null;
+      let found = DB.times.find(t => normalizeText(t.nome) === q || normalizeText(t.tag) === q);
+      if (found) return found;
+      const qNoSpace = q.replace(/\s+/g, '');
+      found = DB.times.find(t =>
+        normalizeText(t.nome).replace(/\s+/g, '') === qNoSpace ||
+        normalizeText(t.tag).replace(/\s+/g, '') === qNoSpace
+      );
+      if (found) return found;
+      return DB.times.find(t =>
+        (t.nome && (normalizeText(t.nome).includes(q) || q.includes(normalizeText(t.nome)))) ||
+        (t.tag && normalizeText(t.tag) === q)
+      ) || null;
+    }
+
+    function getTeamLogoFromCadastro(nome, tag, fallbackUrl = '') {
+      const teamObj = getTeamByNameOrTag(nome) || getTeamByNameOrTag(tag);
+      if (teamObj && teamObj.logo) return teamObj.logo;
+      return normalizeImageUrl(fallbackUrl);
     }
 
     function resolveTeamSearch(query) {
       if (!query) return null;
-      const q = query.trim().toLowerCase();
-      let team = DB.times.find(t => t.nome.toLowerCase() === q || t.tag.toLowerCase() === q);
+      const team = getTeamByNameOrTag(query);
       if (team) return team;
-      team = DB.times.find(t => t.nome.toLowerCase().includes(q) || t.tag.toLowerCase().includes(q));
-      if (team) return team;
-      const player = DB.jogadores.find(p => p.nick.toLowerCase() === q || p.nick.toLowerCase().includes(q));
+      const q = normalizeText(query);
+      const player = DB.jogadores.find(p => normalizeText(p.nick) === q || normalizeText(p.nick).includes(q));
       if (player && player.timeAtual) {
         return getTeamByNameOrTag(player.timeAtual);
       }
@@ -1810,13 +1876,39 @@
 
     function teamLogoImg(logoUrl, alt = '', small = false, showFallback = false) {
       const cls = small ? 'team-logo-sm' : 'team-logo';
+      const fbCls = `team-logo-fallback ${small ? 'sm' : ''}`;
+      const initials = (alt || '?').trim().slice(0, 3).toUpperCase();
       const normalizedUrl = normalizeImageUrl(logoUrl);
       if (!normalizedUrl) {
         if (!showFallback) return '';
-        const initials = (alt || '?').trim().slice(0, 3).toUpperCase();
-        return `<span class="team-logo-fallback ${small ? 'sm' : ''}">${escapeHtml(initials)}</span>`;
+        return `<span class="${fbCls}">${escapeHtml(initials)}</span>`;
       }
-      return `<img src="${escapeHtml(normalizedUrl)}" alt="${escapeHtml(alt)}" class="${cls}" onerror="this.style.display='none'">`;
+      const onErr = showFallback
+        ? `this.style.display='none'; if(this.nextElementSibling) this.nextElementSibling.style.display='inline-flex';`
+        : `this.style.display='none';`;
+      const fallbackSpan = showFallback
+        ? `<span class="${fbCls}" style="display:none;">${escapeHtml(initials)}</span>`
+        : '';
+      return `<img src="${escapeHtml(normalizedUrl)}" alt="${escapeHtml(alt)}" class="${cls}" referrerpolicy="no-referrer" loading="lazy" onerror="${onErr}">${fallbackSpan}`;
+    }
+
+    function parseDataRegistroTimestamp(str) {
+      const s = String(str || '').trim();
+      if (!s) return 0;
+      const direct = Date.parse(s);
+      if (!Number.isNaN(direct)) return direct;
+      const br = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{2,4})(?:\s+(\d{1,2}):(\d{1,2})(?::(\d{1,2}))?)?/);
+      if (br) {
+        const day = parseInt(br[1], 10);
+        const month = parseInt(br[2], 10) - 1;
+        let year = parseInt(br[3], 10);
+        if (year < 100) year += 2000;
+        const hour = parseInt(br[4] || '0', 10);
+        const min = parseInt(br[5] || '0', 10);
+        const sec = parseInt(br[6] || '0', 10);
+        return new Date(year, month, day, hour, min, sec).getTime();
+      }
+      return 0;
     }
 
     // Extrai rounds CT e TR de um mapa relativo ao time1/time2 do confronto
@@ -1839,7 +1931,7 @@
     }
 
     // =========================================================================
-    // CARREGAMENTO DE DADOS DO APPS SCRIPT
+    // CARREGAMENTO DE DADOS DO APPS SCRIPT (INCLUINDO ABA cadastro_times)
     // =========================================================================
     async function carregarDadosPlanilha() {
       if (!SCRIPT_URL || SCRIPT_URL.includes('COLE_AQUI')) {
@@ -1854,11 +1946,12 @@
         const data = await res.json();
         if (data.status !== 'ok') throw new Error(data.message || 'Erro ao carregar dados');
 
-        DB.times = (data.times || []).map(normalizeTeam).filter(t => t.nome);
-        DB.jogadores = (data.jogadores || []).map(normalizePlayer).filter(p => p.nick);
-        DB.competicoes = data.competicoes || [];
-        DB.transferencias = (data.transferencias || []).map(normalizeTransfer).filter(tr => tr.jogador);
-        DB.confrontos = (data.confrontos || []).map(normalizeConfronto);
+        const rawTimes = data.times || data.cadastro_times || data.cadastroTimes || [];
+        DB.times = rawTimes.map(normalizeTeam).filter(t => t.nome || t.tag);
+        DB.jogadores = (data.jogadores || data.cadastro_jogadores || []).map(normalizePlayer).filter(p => p.nick);
+        DB.competicoes = data.competicoes || data.cadastro_camps || [];
+        DB.transferencias = (data.transferencias || data.historico_jogadores_transferencias || []).map(normalizeTransfer).filter(tr => tr.jogador);
+        DB.confrontos = (data.confrontos || []).map((c, idx) => normalizeConfronto(c, idx));
 
         popularDatalists();
         popularFiltrosGlobais();
@@ -2549,7 +2642,7 @@
     }
 
     // =========================================================================
-    // ABA 2: HISTÓRICO DE CONFRONTOS (COM LOGOS DOS TIMES E NO MVP DESTAQUE)
+    // ABA 2: HISTÓRICO DE CONFRONTOS (LOGOS DE cadastro_times + MAIS RECENTES NO TOPO)
     // =========================================================================
     function renderizarHistorico() {
       const search = document.getElementById('hist-search').value.trim().toLowerCase();
@@ -2569,10 +2662,22 @@
       });
 
       lista.sort((a, b) => {
-        return a.competicao.localeCompare(b.competicao) ||
-               a.temporada.localeCompare(b.temporada) ||
-               a.fase.localeCompare(b.fase) ||
-               (a.rodada - b.rodada);
+        const tsA = parseDataRegistroTimestamp(a.dataRegistro);
+        const tsB = parseDataRegistroTimestamp(b.dataRegistro);
+        if (tsA && tsB && tsA !== tsB) return tsB - tsA;
+
+        const tempCmp = b.temporada.localeCompare(a.temporada, 'pt-BR', { numeric: true });
+        if (tempCmp !== 0) return tempCmp;
+
+        const compCmp = b.competicao.localeCompare(a.competicao, 'pt-BR', { numeric: true });
+        if (compCmp !== 0) return compCmp;
+
+        const faseCmp = b.fase.localeCompare(a.fase, 'pt-BR', { numeric: true });
+        if (faseCmp !== 0) return faseCmp;
+
+        if (b.rodada !== a.rodada) return b.rodada - a.rodada;
+
+        return (b._idx || 0) - (a._idx || 0);
       });
 
       document.getElementById('hist-count').textContent = `${lista.length} confronto(s)`;
@@ -2586,13 +2691,17 @@
       tbody.innerHTML = lista.map(c => {
         const t1Obj = getTeamByNameOrTag(c.time1) || getTeamByNameOrTag(c.tag1);
         const t2Obj = getTeamByNameOrTag(c.time2) || getTeamByNameOrTag(c.tag2);
-        const logo1 = c.logo1 || t1Obj?.logo || '';
-        const logo2 = c.logo2 || t2Obj?.logo || '';
+        const logo1 = getTeamLogoFromCadastro(c.time1, c.tag1, c.logo1);
+        const logo2 = getTeamLogoFromCadastro(c.time2, c.tag2, c.logo2);
 
         const mvpObj = getPlayerObj(c.mvp);
         const mvpTeamName = c.timeMvp || mvpObj?.timeAtual || '';
         const mvpTeamObj = getTeamByNameOrTag(mvpTeamName);
-        const logoMvp = c.logoTimeMvp || mvpTeamObj?.logo || mvpObj?.logoTime || '';
+        const logoMvp = getTeamLogoFromCadastro(
+          mvpTeamName,
+          mvpTeamObj?.tag || '',
+          c.logoTimeMvp || mvpObj?.logoTime || ''
+        );
 
         const tituloComp = [c.competicao, c.temporada, c.fase].filter(Boolean).join(' - ');
 
@@ -2629,7 +2738,7 @@
             <td style="text-align:right;">
               <div style="display:inline-flex; align-items:center; justify-content:flex-end; gap:9px; font-weight:700;">
                 <span>${escapeHtml(c.time1)}</span>
-                ${teamLogoImg(logo1, c.tag1 || c.time1, false, true)}
+                ${teamLogoImg(logo1, t1Obj?.tag || c.tag1 || c.time1, false, true)}
               </div>
             </td>
             <td style="text-align:center;">
@@ -2637,7 +2746,7 @@
             </td>
             <td style="text-align:left;">
               <div style="display:inline-flex; align-items:center; gap:9px; font-weight:700;">
-                ${teamLogoImg(logo2, c.tag2 || c.time2, false, true)}
+                ${teamLogoImg(logo2, t2Obj?.tag || c.tag2 || c.time2, false, true)}
                 <span>${escapeHtml(c.time2)}</span>
               </div>
             </td>
@@ -2930,7 +3039,7 @@
           <div class="h2h-roster-card ${borderCls}">
             <div class="roster-team-header">
               <div style="display:flex; align-items:center; gap:11px;">
-                ${team.logo ? `<img src="${escapeHtml(team.logo)}" class="team-logo-lg" alt="">` : ''}
+                ${team.logo ? `<img src="${escapeHtml(team.logo)}" class="team-logo-lg" referrerpolicy="no-referrer" alt="">` : ''}
                 <div>
                   <div style="display:flex; align-items:center; gap:6px;">
                     <strong style="font-size:1.12rem;">${escapeHtml(team.nome)}</strong>
@@ -3341,7 +3450,7 @@
           <div class="st-col-card ${colCls}">
             <div style="display:flex; justify-content:space-between; align-items:center;">
               <div style="display:flex; align-items:center; gap:9px;">
-                ${team.logo ? `<img src="${escapeHtml(team.logo)}" class="team-logo-lg" style="width:36px; height:36px;" alt="">` : ''}
+                ${team.logo ? `<img src="${escapeHtml(team.logo)}" class="team-logo-lg" style="width:36px; height:36px;" referrerpolicy="no-referrer" alt="">` : ''}
                 <div>
                   <div style="display:flex; align-items:center; gap:5px;">
                     <strong style="font-size:1.02rem;">${escapeHtml(team.nome)}</strong>
