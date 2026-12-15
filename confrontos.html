@@ -2683,7 +2683,7 @@
         if (keyA === keyB) {
           const rodA = Number(a.rodada) || 0;
           const rodB = Number(b.rodada) || 0;
-          if (rodA !== rodB) return rodA - rodB;
+          if (rodA !== rodB) return rodB - rodA;
 
           const tsA = parseDataRegistroTimestamp(a.dataRegistro);
           const tsB = parseDataRegistroTimestamp(b.dataRegistro);
