@@ -53,7 +53,7 @@
 <div id="p" aria-hidden="true"><div id="faixa"><span><b></b><em></em></span><div id="tags"></div></div>
 <div class="lin"><div class="nome eu"><div class="logo"></div><div><b class="cheio"></b><b class="sigla"></b><span></span></div></div><div class="pts pe"><i></i></div><div id="meio"><b></b><span></span></div><div class="pts pl"><i></i></div><div class="nome ele"><div class="logo"></div><div><b class="cheio"></b><b class="sigla"></b><span></span></div></div></div>
 <div class="b2"><div id="tl"></div><div id="st"></div></div></div><div id="voz" role="status"></div>`;
-  const $ = s => raiz.querySelector(s); let some, someBomba;
+  const $ = s => raiz.querySelector(s); let some, someBomba, vigia;
   function medir() {
     const w = document.documentElement.clientWidth || innerWidth, cel = w < 760, e = Math.min(1, (w - 20) / (cel ? 640 : 1160), innerHeight * .65 / (cel ? 480 : 250));
     casa.style.setProperty('--e', e); casa.style.setProperty('--z', cel ? .5 : 1);
@@ -118,6 +118,9 @@
     $('#voz').textContent = `${tit}. ${A.nome} ${eu}, ${B.nome} ${ele}, em ${nomeMapa(d.mapa)}.`;
     $('#bomba').classList.remove('on'); const p = $('#p'); p.classList.remove('on'); void p.offsetWidth; p.classList.add('on');
     clearTimeout(some); some = setTimeout(() => p.classList.remove('on'), SEGUNDOS * 1000);
+    /* se a planilha terminar de carregar ou os times mudarem com a barra na tela, mostra de novo com os times certos */
+    const chave = JSON.stringify([A, B]); clearInterval(vigia);
+    vigia = setInterval(() => { if (!p.classList.contains('on')) return clearInterval(vigia); if (JSON.stringify(times(d, meu, dele)) !== chave) round(d); }, 300);
   }
   function bomba() { $('#p').classList.remove('on'); const b = $('#bomba'); b.classList.add('on'); clearTimeout(someBomba); someBomba = setTimeout(() => b.classList.remove('on'), 6000); }
   const mostrar = d => (d.tipo === 'round' ? round(d) : d.tipo === 'bomba' && bomba());
@@ -129,7 +132,11 @@
     for (const [f, d] of Object.entries(FONTES)) { try { const x = new FontFace(f.trim(), `url(data:font/woff2;base64,${d.b})`, { weight: d.p }); document.fonts.add(x); x.load(); } catch (e) {} }
     if (new URLSearchParams(location.search).get('rounds') === 'teste') {
       if (aba) document.querySelector(`[data-tab="${aba.id}"]`)?.click();
+      (async () => {
+      const pronto = () => { try { return !window.ROUNDS_TIMES || !!window.ROUNDS_TIMES()[0]; } catch (e) { return false; } };
+      for (let i = 0; i < 60 && !pronto(); i++) await new Promise(ok => setTimeout(ok, 250));
       bomba(); setTimeout(() => round({ mapa: 'de_mirage', modo: 'competitive', ct: 7, tr: 12, venc: 'T', mot: 'bomb', lado: 'T', nome: 'Teste', k: 17, m: 11, a: 4, mvp: 3, rk: 5, hs: 53, h: '0001101101011110111' }), 3000);
+      })();
     }
     if (!C || !C.topico || !crypto.subtle) return;
     const chave = await crypto.subtle.importKey('jwk', { kty: 'EC', crv: 'P-256', x: C.x, y: C.y }, { name: 'ECDSA', namedCurve: 'P-256' }, false, ['verify']);
