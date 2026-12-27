@@ -26,67 +26,96 @@
 #tags{display:flex;gap:8px}#tags b{display:flex;align-items:center;padding:0 20px;background:var(--c,#f4f1ea);color:#0b1018}
 .on #tags b{animation:entra .45s .7s cubic-bezier(.2,.9,.25,1) backwards}@keyframes entra{from{transform:translateX(40px);opacity:0}}
 .lin{display:grid;grid-template-columns:1fr 116px 300px 116px 1fr;height:104px;background:#0b1018}
-.nome{display:flex;flex-direction:column;justify-content:center;padding:0 24px;min-width:0}
+.nome{display:flex;align-items:center;gap:16px;padding:0 20px;min-width:0}.nome.ele{flex-direction:row-reverse}.nome>div{min-width:0}.nome b{display:block}
+.logo{flex:none;width:72px;height:72px;display:grid;place-items:center}.logo img{width:100%;height:100%;object-fit:contain}.logo:empty{display:none}.logo em{font:800 30px/1 RoundsExtra,sans-serif;color:var(--c)}.sigla{display:none!important}.nome .longo{font-size:29px;line-height:1;white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
 .nome b{font:800 40px/1.05 RoundsExtra,sans-serif;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.nome span{font-size:19px;color:#aab2bf}
 .eu{border-left:10px solid var(--c)}.ele{border-right:10px solid var(--c);text-align:right}
 .pts{display:grid;place-items:center;font:800 88px/1 RoundsExtra,sans-serif;color:var(--c);overflow:hidden}.pts.v{background:var(--c);color:#0b1018}
 .pts i{font-style:normal}.on .pts.v i{animation:sobe .5s .45s cubic-bezier(.2,.9,.25,1) backwards}@keyframes sobe{from{transform:translateY(100%)}}
 #meio{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}#meio b{font-size:27px;font-weight:700}#meio span{font-size:19px;color:#aab2bf}
 .b2{display:flex;align-items:center;justify-content:space-between;height:86px;margin-top:8px;padding-left:24px;background:#0b1018}
-#tl{display:flex;gap:5px;align-items:center}#tl i{width:15px;height:34px;background:#252d3a}#tl i.g{background:var(--meu)}#tl i.r{background:none;border:2px solid #5d6776;height:22px}#tl i.meia{margin-left:14px}
+#tl{display:grid;gap:7px}#tl>div{display:flex;gap:4px;align-items:center}#tl b{width:58px;font:800 23px/1 RoundsExtra,sans-serif;overflow:hidden;white-space:nowrap}#tl i{width:13px;height:24px;background:#252d3a}#tl i.g{background:var(--c)}#tl i.r{height:4px;background:#5d6776}#tl i.meia{margin-left:14px}
 .on #tl i.nova{animation:cresce .4s .8s cubic-bezier(.2,.9,.25,1) backwards}@keyframes cresce{from{transform:scaleY(0)}}
-#st{display:flex;gap:26px;align-items:center;height:100%;padding-right:24px}#st div{text-align:center;min-width:38px}
+#quem{max-width:130px;overflow:hidden;text-overflow:ellipsis;font-size:21px;font-weight:700}
+#st{display:flex;gap:22px;align-items:center;height:100%;padding-right:24px}#st div{text-align:center;min-width:38px}
 #st b{display:block;font:800 40px/1 RoundsExtra,sans-serif}#st span{font-size:17px;color:#aab2bf;white-space:nowrap}#st .rk b{color:var(--meu)}
 #st .dest{height:100%;margin-right:-24px;padding:0 26px;display:flex;align-items:center;background:var(--meu);color:#0b1018;overflow:hidden}#st .dest b{font-size:62px}
 .on #st .dest b{animation:soco .45s 1s cubic-bezier(.2,1.6,.4,1) backwards}@keyframes soco{from{transform:scale(2.2);opacity:0}}
 #bomba{position:absolute;left:50%;top:calc(24px*var(--z));height:62px;display:flex;align-items:center;gap:16px;padding:0 28px 0 22px;background:#c92a3a;color:#fff;font:800 36px/1 RoundsExtra,sans-serif;white-space:nowrap;transform-origin:0 0;transform:scale(var(--e)) translate(-50%,-220%);opacity:0;visibility:hidden;transition:transform .5s cubic-bezier(.2,.9,.25,1),opacity .3s,visibility 0s .5s}
 #bomba.on{transform:scale(var(--e)) translate(-50%,0);opacity:1;visibility:visible;transition-delay:0s}#bomba i{width:18px;height:18px;border-radius:50%;background:#fff;animation:pisca .5s steps(2,jump-none) infinite}@keyframes pisca{from{opacity:1}to{opacity:.15}}
-.cel #p{width:640px}.cel .lin{grid-template-columns:150px 1fr 150px;height:132px}.cel .nome{display:none}.cel .pts{font-size:108px}.cel #meio b{font-size:37px}.cel #meio span{font-size:28px}
-.cel #faixa{height:52px;font-size:27px}.cel #tags b{padding:0 16px}.cel #tags b+b{display:none}
-.cel .b2{height:auto;padding:0;flex-direction:column;align-items:stretch}.cel #tl{padding:16px 22px 0;justify-content:space-between;gap:4px}.cel #tl i{width:18px}.cel #tl i.meia{margin-left:8px}
-.cel #st{height:112px;gap:0;justify-content:space-between;padding-left:22px}.cel #st b{font-size:50px}.cel #st span{font-size:25px}
+.cel #p{width:640px}.cel .lin{grid-template-columns:1fr 124px 124px 1fr;grid-template-rows:124px 88px;height:auto}.cel .nome{gap:12px;padding:0 14px}.cel .cheio,.cel .nome span,.cel .logo:has(em){display:none}.cel .sigla{display:block!important}.cel .pts{font-size:100px}.cel #meio{grid-area:2/1/3/5}.cel #meio b{font-size:34px}.cel #meio span{font-size:26px}
+.cel #faixa{height:52px;font-size:27px}.cel #tags b{padding:0 16px}.cel #tags b+b{display:none}.cel #tags b{white-space:nowrap}
+.cel .b2{height:auto;padding:0;flex-direction:column;align-items:stretch}.cel #tl{padding:18px 22px 4px}.cel #tl>div{justify-content:space-between;gap:3px}.cel #tl b{width:66px;font-size:30px}.cel #tl i{width:16px;height:28px}.cel #tl i.r{height:4px}.cel #tl i.meia{margin-left:8px}
+.cel #quem{display:none}.cel #st{height:112px;gap:0;justify-content:space-between;padding-left:22px}.cel #st b{font-size:50px}.cel #st span{font-size:25px}
 #voz{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 @media (prefers-reduced-motion:reduce){#p,#bomba{transition:opacity .2s,visibility 0s}#p:not(.on){transform:scale(var(--e)) translate(-50%,0)}#bomba:not(.on){transform:scale(var(--e)) translate(-50%,0)}*{animation:none!important}}
 </style><div id="bomba"><i></i>Bomba plantada</div>
 <div id="p" aria-hidden="true"><div id="faixa"><span><b></b><em></em></span><div id="tags"></div></div>
-<div class="lin"><div class="nome eu"><b></b><span></span></div><div class="pts pe"><i></i></div><div id="meio"><b></b><span></span></div><div class="pts pl"><i></i></div><div class="nome ele"><b></b><span></span></div></div>
+<div class="lin"><div class="nome eu"><div class="logo"></div><div><b class="cheio"></b><b class="sigla"></b><span></span></div></div><div class="pts pe"><i></i></div><div id="meio"><b></b><span></span></div><div class="pts pl"><i></i></div><div class="nome ele"><div class="logo"></div><div><b class="cheio"></b><b class="sigla"></b><span></span></div></div></div>
 <div class="b2"><div id="tl"></div><div id="st"></div></div></div><div id="voz" role="status"></div>`;
   const $ = s => raiz.querySelector(s); let some, someBomba;
   function medir() {
-    const w = document.documentElement.clientWidth || innerWidth, cel = w < 760, e = Math.min(1, (w - 20) / (cel ? 640 : 1160), innerHeight * .6 / (cel ? 380 : 250));
+    const w = document.documentElement.clientWidth || innerWidth, cel = w < 760, e = Math.min(1, (w - 20) / (cel ? 640 : 1160), innerHeight * .65 / (cel ? 480 : 250));
     casa.style.setProperty('--e', e); casa.style.setProperty('--z', cel ? .5 : 1);
     palco.className = cel ? 'cel' : '';
   }
   const palco = document.createElement('div'); palco.id = 'w'; palco.style.cssText = 'position:absolute;inset:0'; palco.append($('#bomba'), $('#p')); raiz.append(palco);
 
-  function etiquetas(d, n, eu, ele) {
-    const e = [], meia = d.modo === 'scrimcomp2v2' ? 8 : 12; if (d.fim) return e;
+  /* Times da página: window.ROUNDS_TIMES() devolve [time 1, time 2] com nome, tag e logo. */
+  function times(d, meu, dele) {
+    let t = []; try { t = window.ROUNDS_TIMES?.() || []; } catch (e) {}
+    const nm = { CT: d.nct, T: d.ntr }, um = (x, nome) => { const n = String(x?.nome || nome); return { nome: n, tag: String(x?.tag || n).slice(0, 5).toUpperCase(), logo: /^https:\/\//i.test(x?.logo || '') ? x.logo : '', temTime: !!x }; };
+    return [um(t[0], nm[meu] || d.nome), um(t[1], nm[dele] || 'Adversários')];
+  }
+  function porLogo(el, t) {
+    el.replaceChildren(); if (!t.temTime) return;
+    const sigla = () => { const e = document.createElement('em'); e.textContent = t.tag; el.replaceChildren(e); };
+    if (!t.logo) return sigla();
+    const i = new Image(); i.referrerPolicy = 'no-referrer'; i.alt = ''; i.onerror = sigla; i.src = t.logo; el.append(i);
+  }
+  /* quantas trocas de lado houve antes do round r (prorrogação MR3) */
+  const trocas = (r, meia) => (r <= meia ? 0 : r <= meia * 2 ? 1 : 1 + Math.floor((r - meia * 2 + 2) / 6));
+
+  function etiquetas(d, n, eu, ele, A, B) {
+    const e = [], meia = d.modo === 'scrimcomp2v2' ? 8 : 12, a = d.lado, b = outro(a); if (d.fim) return e;
     if (d.modo !== 'casual' && d.modo !== 'deathmatch') {
       const p = n >= meia * 2 ? Math.floor((n - meia * 2) / 6) : -1, alvo = p < 0 ? meia + 1 : meia + 3 * p + 4;
-      if (eu === alvo - 1 && ele < eu) e.push(['Match point', d.lado]); else if (ele === alvo - 1 && eu < ele) e.push(['Match point deles', outro(d.lado)]);
+      if (eu === alvo - 1 && ele < eu) e.push(['Match point ' + A.tag, a]); else if (ele === alvo - 1 && eu < ele) e.push(['Match point ' + B.tag, b]);
       if (p >= 0) e.push(['Prorrogação']);
     }
-    if (!d.h.includes('?')) { let s = 0, pior = 0; [...d.h].forEach((c, i) => { s += c === '1' ? 1 : -1; if (i < n - 1) pior = s > 0 ? 0 : Math.min(pior, s); }); if (s === 1 && d.h.endsWith('1') && pior <= -3) e.push(['Virada', d.lado]); }
-    const seq = d.h.match(/1*$/)[0].length; if (seq >= 3) e.push([seq + ' vitórias seguidas', d.lado]);
+    for (const [v, T, l] of [['1', A, a], ['0', B, b]]) {
+      if (!d.h.includes('?')) { let s = 0, pior = 0; [...d.h].forEach((c, i) => { s += c === v ? 1 : -1; if (i < n - 1) pior = s > 0 ? 0 : Math.min(pior, s); }); if (s === 1 && d.h.endsWith(v) && pior <= -3) e.push(['Virada ' + T.tag, l]); }
+      let q = 0; while (q < d.h.length && d.h[d.h.length - 1 - q] === v) q++; if (q >= 3) e.push([q + ' seguidos ' + T.tag, l]);
+    }
     return e.slice(0, 2);
   }
   function round(d) {
-    const meu = d.lado === 'CT' ? 'CT' : 'T', dele = outro(meu), pt = { CT: +d.ct || 0, T: +d.tr || 0 }, nm = { CT: d.nct, T: d.ntr }, n = pt.CT + pt.T, eu = pt[meu], ele = pt[dele];
+    const meu = d.lado === 'CT' ? 'CT' : 'T', dele = outro(meu), pt = { CT: +d.ct || 0, T: +d.tr || 0 }, n = pt.CT + pt.T, eu = pt[meu], ele = pt[dele];
     d.lado = meu; d.h = String(d.h || '').replace(/[^01?]/g, '').slice(0, 200);
+    const [A, B] = times(d, meu, dele);
     $('#p').style.setProperty('--meu', COR[meu]);
     for (const [s, l] of [['.eu', meu], ['.pe', meu], ['.ele', dele], ['.pl', dele]]) $(s).style.setProperty('--c', COR[l]);
     $('#faixa b').textContent = nomeMapa(d.mapa); $('#faixa em').textContent = 'Round ' + n;
-    $('#tags').replaceChildren(...etiquetas(d, n, eu, ele).map(([t, l]) => { const b = document.createElement('b'); b.textContent = t; if (l) b.style.setProperty('--c', COR[l]); return b; }));
-    $('.eu b').textContent = nm[meu] || d.nome; $('.eu span').textContent = 'Meu time, de ' + NOMES[meu];
-    $('.ele b').textContent = nm[dele] || 'Adversários'; $('.ele span').textContent = 'De ' + NOMES[dele];
+    $('#tags').replaceChildren(...etiquetas(d, n, eu, ele, A, B).map(([t, l]) => { const b = document.createElement('b'); b.textContent = t; if (l) b.style.setProperty('--c', COR[l]); return b; }));
+    for (const [s, t, l] of [['.eu', A, meu], ['.ele', B, dele]]) { $(s + ' .cheio').textContent = t.nome; $(s + ' .cheio').classList.toggle('longo', t.nome.length > 12); $(s + ' .sigla').textContent = t.tag; $(s + ' span').textContent = 'De ' + NOMES[l]; porLogo($(s + ' .logo'), t); }
     $('.pe i').textContent = eu; $('.pl i').textContent = ele; $('.pe').classList.toggle('v', d.venc === meu); $('.pl').classList.toggle('v', d.venc === dele);
-    const tit = d.fim ? (eu > ele ? 'Vitória' : eu < ele ? 'Derrota' : 'Empate') : d.venc === meu ? 'Round vencido' : 'Round perdido';
-    $('#meio b').textContent = tit; $('#meio span').textContent = MOTIVO[d.mot] || '';
+    const V = d.fim ? (eu > ele ? A : ele > eu ? B : null) : d.venc === meu ? A : d.venc === dele ? B : null, quem = V && (V.nome.length > 13 ? V.tag : V.nome);
+    const tit = V ? quem + ' venceu' : d.fim ? 'Empate' : 'Fim do round';
+    $('#meio b').textContent = tit; $('#meio span').textContent = d.fim ? 'Fim de jogo' : MOTIVO[d.mot] || '';
     const meia = d.modo === 'scrimcomp2v2' ? 8 : 12, max = meia * 2, ini = Math.max(1, n - max + 1);
-    $('#tl').replaceChildren(...Array.from({ length: max }, (_, i) => { const r = ini + i, e = document.createElement('i'), h = d.h[r - 1]; e.className = [h === '1' ? 'g' : h === '0' ? 'r' : '', ini === 1 && r === meia + 1 ? 'meia' : '', r === n ? 'nova' : ''].join(' ').trim(); return e; }));
-    const rk = +d.rk || 0, ult = rk >= 2 ? [rk >= 5 ? 'ACE' : rk + 'K', '', 'dest'] : [rk, 'No round', 'rk'];
-    $('#st').replaceChildren(...[[+d.k || 0, 'Kills'], [+d.m || 0, 'Mortes'], [+d.a || 0, 'Assist.'], [+d.mvp || 0, 'MVPs'], [(+d.hs || 0) + '%', 'HS'], ult].map(([v, r, c]) => { const x = document.createElement('div'), b = document.createElement('b'), s = document.createElement('span'); if (c) x.className = c; b.textContent = v; s.textContent = r; x.append(b); if (r) x.append(s); return x; }));
-    $('#voz').textContent = `${tit}: ${eu} a ${ele} em ${nomeMapa(d.mapa)}.`;
+    /* uma linha por time; a cor é o lado em que o time ganhou aquele round */
+    $('#tl').replaceChildren(...[[A, '1'], [B, '0']].map(([t, v]) => {
+      const li = document.createElement('div'), b = document.createElement('b'); b.textContent = t.tag.slice(0, 4); li.append(b);
+      for (let i = 0; i < max; i++) {
+        const q = ini + i, e = document.createElement('i'), h = d.h[q - 1]; let lado = v === '1' ? meu : dele;
+        if ((trocas(n, meia) - trocas(q, meia)) % 2) lado = outro(lado);
+        e.className = [h === v ? 'g' : h === '1' || h === '0' ? 'r' : '', ini === 1 && q === meia + 1 ? 'meia' : '', q === n && h === v ? 'nova' : ''].join(' ').trim(); e.style.setProperty('--c', COR[lado]); li.append(e);
+      }
+      return li;
+    }));
+    const rk = +d.rk || 0, ult = rk >= 2 ? [rk >= 5 ? 'ACE' : rk + 'K', '', 'dest'] : [rk, 'No round', 'rk'], q = document.createElement('div'); q.id = 'quem'; q.textContent = d.nome || '';
+    $('#st').replaceChildren(q, ...[[+d.k || 0, 'Kills'], [+d.m || 0, 'Mortes'], [+d.a || 0, 'Assist.'], [+d.mvp || 0, 'MVPs'], [(+d.hs || 0) + '%', 'HS'], ult].map(([v, r, c]) => { const x = document.createElement('div'), b = document.createElement('b'), s = document.createElement('span'); if (c) x.className = c; b.textContent = v; s.textContent = r; x.append(b); if (r) x.append(s); return x; }));
+    $('#voz').textContent = `${tit}. ${A.nome} ${eu}, ${B.nome} ${ele}, em ${nomeMapa(d.mapa)}.`;
     $('#bomba').classList.remove('on'); const p = $('#p'); p.classList.remove('on'); void p.offsetWidth; p.classList.add('on');
     clearTimeout(some); some = setTimeout(() => p.classList.remove('on'), SEGUNDOS * 1000);
   }

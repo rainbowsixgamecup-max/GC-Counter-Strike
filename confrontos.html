@@ -3618,7 +3618,14 @@
   </script>
 
   <!-- Rounds do CS2 ao vivo: a barra aparece somente na aba Estatísticas de Times -->
+  <script>
+    // Time 1 = time do MK Couto; Time 2 = adversário (os mesmos escolhidos na busca da aba)
+    window.ROUNDS_TIMES = () => {
+      const s = getSavedTeams('st');
+      return [resolveTeamSearch(s.t1) || DB.times[0], resolveTeamSearch(s.t2) || DB.times[1]];
+    };
+  </script>
   <script src="rounds-config.js"></script>
-  <script src="rounds-ao-vivo.js" data-aba="#tab-times"></script>
+  <script src="rounds-ao-vivo.js?v=2" data-aba="#tab-times"></script>
 </body>
 </html>
